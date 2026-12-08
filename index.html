@@ -1366,7 +1366,7 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
     return `<div class="view"><section>
       <p class="eyebrow">${T('Conversa com personagens','Chat with the characters')}</p>
       <h1 style="font-size:clamp(32px,4.4cqi,48px);font-weight:800;letter-spacing:-.02em;margin:8px 0 12px">Chat</h1>
-      <p class="lede">${T('Escolha um personagem e converse com ele. As respostas são geradas por IA no estilo de cada um.','Pick a character and talk to them. The replies are AI-generated in each character’s style.')}</p>
+      <p class="lede">${T('Escolha um personagem e converse com ele ou ela.','Pick a character and talk to him or her.')}</p>
       <div class="chat-wrap"><div class="chat-pick" role="group" aria-label="${T('Escolher o personagem','Choose the character')}">${CHAT_MAIN.map(slug => { const c = bySlug[slug]; return `<button type="button" data-chat="${slug}" style="--cc:${ART_BG[slug] || c.color}" aria-pressed="${slug===CHAT_MAIN[0]}"><img src="${c.avatar}" alt=""><span><b>${esc(c.name)}</b><small>${esc(c.role)}</small></span></button>`; }).join('')}</div>
       <div class="chat-box" id="chatBox" style="--cc:${ART_BG[first.slug] || first.color}">
         <div class="chat-head"><img id="chatAv" src="${first.avatar}" alt=""><span><b id="chatName">${esc(first.name)}</b><small id="chatRole">${esc(first.role)}</small></span></div>
