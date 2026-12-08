@@ -741,7 +741,8 @@ a.rel:hover{border-color:var(--ink)}
 .chat-form{display:flex;gap:8px;padding:10px 12px;background:var(--bg);align-items:center}
 .chat-form input{flex:1;font:inherit;padding:12px 16px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink)}
 .chat-form button{font:inherit;cursor:pointer;border:0;border-radius:50%;width:46px;height:46px;flex:none;background:var(--cc);color:#fff;font-size:17px}
-@media(max-width:760px){.chat-wrap{grid-template-columns:1fr}.chat-pick{border-right:0;border-bottom:1px solid var(--line);max-height:240px}.chat-box{min-height:480px}}
+.chat-head #chatBack{display:none;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;padding:0 2px}
+@media(max-width:760px){.chat-wrap{grid-template-columns:1fr}.chat-pick{border-right:0;max-height:none}.chat-box{display:none;min-height:70vh}.chat-wrap.open .chat-pick{display:none}.chat-wrap.open .chat-box{display:grid}.chat-head #chatBack{display:block}}
 </style>
 </head>
 <body>
@@ -1369,7 +1370,7 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
       <p class="lede">${T('Escolha um personagem e converse com ele ou ela.','Pick a character and talk to him or her.')}</p>
       <div class="chat-wrap"><div class="chat-pick" role="group" aria-label="${T('Escolher o personagem','Choose the character')}">${CHAT_MAIN.map(slug => { const c = bySlug[slug]; return `<button type="button" data-chat="${slug}" style="--cc:${ART_BG[slug] || c.color}" aria-pressed="${slug===CHAT_MAIN[0]}"><img src="${c.avatar}" alt=""><span><b>${esc(c.name)}</b><small>${esc(c.role)}</small></span></button>`; }).join('')}</div>
       <div class="chat-box" id="chatBox" style="--cc:${ART_BG[first.slug] || first.color}">
-        <div class="chat-head"><img id="chatAv" src="${first.avatar}" alt=""><span><b id="chatName">${esc(first.name)}</b><small id="chatRole">${esc(first.role)}</small></span></div>
+        <div class="chat-head"><button type="button" id="chatBack" aria-label="Voltar">←</button><img id="chatAv" src="${first.avatar}" alt=""><span><b id="chatName">${esc(first.name)}</b><small id="chatRole">${esc(first.role)}</small></span></div>
         <div class="chat-msgs" id="chatMsgs"><span class="chat-date">HOJE</span></div>
         <div class="chat-sug">${['Oi!','Como é seu trabalho?','Me conta um segredo','Tô triste hoje'].map(q => `<button type="button" data-sug="${q}">${q}</button>`).join('')}</div>
         <form class="chat-form" id="chatForm"><input id="chatIn" type="text" autocomplete="off" placeholder="${T('Digite uma mensagem','Type a message')}" aria-label="${T('Sua mensagem','Your message')}"><button type="submit" aria-label="${T('Enviar','Send')}">➤</button></form>
@@ -1381,7 +1382,8 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
     const msgs = document.getElementById('chatMsgs'), input = document.getElementById('chatIn');
     let cur = bySlug[CHAT_MAIN[0]]; let history = [];
     const add = (text, who) => { const d = document.createElement('div'); d.className = 'chat-m ' + who; d.textContent = text; const tm=document.createElement('span'); tm.className='chat-time'; tm.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (who==='me' ? ' ✓✓' : ''); d.appendChild(tm); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
-    function pick(slug){
+    let firstPick = true;
+    function pick(slug){ if (!firstPick) document.querySelector('.chat-wrap').classList.add('open'); firstPick = false;
       cur = bySlug[slug];
       box.style.setProperty('--cc', ART_BG[slug] || cur.color);
       document.getElementById('chatAv').src = cur.avatar;
@@ -1412,6 +1414,7 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
     document.querySelectorAll('[data-sug]').forEach(b => b.addEventListener('click', () => send(b.dataset.sug)));
     document.getElementById('chatForm').addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; input.focus(); });
     pick(CHAT_MAIN[0]);
+    document.getElementById('chatBack').addEventListener('click', () => document.querySelector('.chat-wrap').classList.remove('open'));
   }
 
   function viewEras(){
