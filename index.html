@@ -716,27 +716,32 @@ a.rel:hover{border-color:var(--ink)}
 @media (prefers-reduced-motion: reduce){.rt-float,.rt-float.show{transition:none;transform:none}}
 @media print{.rt-float{display:none}}
 
-/* Chat: simulated conversations with the main characters */
-.chat-pick{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0 22px}
-.chat-pick button{font:inherit;cursor:pointer;background:none;border:0;color:var(--ink);display:grid;justify-items:center;gap:6px;width:84px}
-.chat-pick img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--line)}
-.chat-pick button[aria-pressed="true"] img{border-color:var(--cc)}
-.chat-pick b{font-size:13.5px}
-.chat-box{border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;max-width:760px}
-.chat-head{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--cc);color:#fff}
-.chat-head img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fff}
-.chat-head b{font-size:17px}.chat-head small{display:block;opacity:.88}
-.chat-msgs{padding:18px;display:grid;gap:10px;align-content:start;min-height:340px;max-height:56vh;overflow-y:auto}
-.chat-m{max-width:78%;padding:10px 14px;border-radius:16px;line-height:1.45;font-size:15px}
-.chat-m.them{background:var(--sunk);justify-self:start;border-bottom-left-radius:4px}
-.chat-m.me{background:var(--cc);color:#fff;justify-self:end;border-bottom-right-radius:4px}
+/* Chat: WhatsApp-style layout, site colors */
+.chat-wrap{display:grid;grid-template-columns:320px 1fr;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface);max-width:980px;margin-top:18px}
+.chat-pick{display:grid;align-content:start;border-right:1px solid var(--line);max-height:72vh;overflow-y:auto}
+.chat-pick button{font:inherit;cursor:pointer;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);display:flex;align-items:center;gap:12px;padding:10px 14px;text-align:left;width:100%}
+.chat-pick button:hover{background:var(--sunk)}
+.chat-pick button[aria-pressed="true"]{background:var(--sunk)}
+.chat-pick img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}
+.chat-pick b{font-size:15px;display:block}
+.chat-pick small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.chat-box{display:grid;grid-template-rows:auto 1fr auto auto;min-height:560px}
+.chat-head{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--cc);color:#fff}
+.chat-head img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.chat-head b{font-size:16px}.chat-head small{display:block;opacity:.88;font-size:12.5px}
+.chat-msgs{padding:16px 14px;display:grid;gap:6px;align-content:start;overflow-y:auto;max-height:56vh;background:var(--bg)}
+.chat-date{justify-self:center;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:700;border-radius:8px;padding:4px 10px;margin-bottom:8px}
+.chat-m{max-width:75%;padding:7px 10px 5px;border-radius:10px;line-height:1.4;font-size:15px;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.chat-m.them{background:var(--surface);justify-self:start;border-top-left-radius:0}
+.chat-m.me{background:var(--cc);color:#fff;justify-self:end;border-top-right-radius:0}
 .chat-m.typing{opacity:.65;font-style:italic}
-.chat-sug{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px}
-.chat-sug button{font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:6px 12px}
-.chat-form{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line)}
-.chat-form input{flex:1;font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink)}
-.chat-form button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:99px;padding:11px 20px;background:var(--cc);color:#fff}
-
+.chat-time{display:block;text-align:right;font-size:11px;opacity:.6;margin-top:2px}
+.chat-sug{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 0;background:var(--bg)}
+.chat-sug button{font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 12px}
+.chat-form{display:flex;gap:8px;padding:10px 12px;background:var(--bg);align-items:center}
+.chat-form input{flex:1;font:inherit;padding:12px 16px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink)}
+.chat-form button{font:inherit;cursor:pointer;border:0;border-radius:50%;width:46px;height:46px;flex:none;background:var(--cc);color:#fff;font-size:17px}
+@media(max-width:760px){.chat-wrap{grid-template-columns:1fr}.chat-pick{border-right:0;border-bottom:1px solid var(--line);max-height:240px}.chat-box{min-height:480px}}
 </style>
 </head>
 <body>
@@ -1359,23 +1364,23 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
   function viewChat(){
     const first = bySlug[CHAT_MAIN[0]];
     return `<div class="view"><section>
-      <p class="eyebrow">${T('Conversa com IA','AI chat')}</p>
+      <p class="eyebrow">${T('Conversa com personagens','Chat with the characters')}</p>
       <h1 style="font-size:clamp(32px,4.4cqi,48px);font-weight:800;letter-spacing:-.02em;margin:8px 0 12px">Chat</h1>
       <p class="lede">${T('Escolha um personagem e converse com ele. As respostas são geradas por IA no estilo de cada um.','Pick a character and talk to them. The replies are AI-generated in each character’s style.')}</p>
-      <div class="chat-pick" role="group" aria-label="${T('Escolher o personagem','Choose the character')}">${CHAT_MAIN.map(slug => { const c = bySlug[slug]; return `<button type="button" data-chat="${slug}" style="--cc:${ART_BG[slug] || c.color}" aria-pressed="${slug===CHAT_MAIN[0]}"><img src="${c.avatar}" width="240" height="240" alt=""><b>${esc(c.short)}</b></button>`; }).join('')}</div>
+      <div class="chat-wrap"><div class="chat-pick" role="group" aria-label="${T('Escolher o personagem','Choose the character')}">${CHAT_MAIN.map(slug => { const c = bySlug[slug]; return `<button type="button" data-chat="${slug}" style="--cc:${ART_BG[slug] || c.color}" aria-pressed="${slug===CHAT_MAIN[0]}"><img src="${c.avatar}" alt=""><span><b>${esc(c.name)}</b><small>${esc(c.role)}</small></span></button>`; }).join('')}</div>
       <div class="chat-box" id="chatBox" style="--cc:${ART_BG[first.slug] || first.color}">
         <div class="chat-head"><img id="chatAv" src="${first.avatar}" alt=""><span><b id="chatName">${esc(first.name)}</b><small id="chatRole">${esc(first.role)}</small></span></div>
-        <div class="chat-msgs" id="chatMsgs"></div>
+        <div class="chat-msgs" id="chatMsgs"><span class="chat-date">HOJE</span></div>
         <div class="chat-sug">${['Oi!','Como é seu trabalho?','Me conta um segredo','Tô triste hoje'].map(q => `<button type="button" data-sug="${q}">${q}</button>`).join('')}</div>
-        <form class="chat-form" id="chatForm"><input id="chatIn" type="text" autocomplete="off" placeholder="${T('Escreva sua mensagem…','Write your message…')}" aria-label="${T('Sua mensagem','Your message')}"><button type="submit">${T('Enviar','Send')}</button></form>
-      </div>
+        <form class="chat-form" id="chatForm"><input id="chatIn" type="text" autocomplete="off" placeholder="${T('Digite uma mensagem','Type a message')}" aria-label="${T('Sua mensagem','Your message')}"><button type="submit" aria-label="${T('Enviar','Send')}">➤</button></form>
+      </div></div>
     </section></div>`;
   }
   function bindChat(){
     const box = document.getElementById('chatBox'); if (!box) return;
     const msgs = document.getElementById('chatMsgs'), input = document.getElementById('chatIn');
     let cur = bySlug[CHAT_MAIN[0]]; let history = [];
-    const add = (text, who) => { const d = document.createElement('div'); d.className = 'chat-m ' + who; d.textContent = text; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
+    const add = (text, who) => { const d = document.createElement('div'); d.className = 'chat-m ' + who; d.textContent = text; const tm=document.createElement('span'); tm.className='chat-time'; tm.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (who==='me' ? ' ✓✓' : ''); d.appendChild(tm); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
     function pick(slug){
       cur = bySlug[slug];
       box.style.setProperty('--cc', ART_BG[slug] || cur.color);
@@ -1383,7 +1388,7 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
       document.getElementById('chatName').textContent = cur.name;
       document.getElementById('chatRole').textContent = cur.role;
       document.querySelectorAll('[data-chat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.chat === slug));
-      msgs.innerHTML = ''; history = [{role:'model', text:CHAT_VOICE[slug].hi}];
+      msgs.innerHTML = '<span class="chat-date">HOJE</span>'; history = [{role:'model', text:CHAT_VOICE[slug].hi}];
       add(CHAT_VOICE[slug].hi, 'them');
     }
     async function send(text){
