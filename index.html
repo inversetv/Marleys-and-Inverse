@@ -730,7 +730,7 @@ a.rel:hover{border-color:var(--ink)}
 .chat-head img{width:42px;height:42px;border-radius:50%;object-fit:cover}
 .chat-head b{font-size:16px}.chat-head small{display:block;opacity:.88;font-size:12.5px}
 .chat-msgs{padding:16px 14px;display:grid;gap:6px;align-content:start;overflow-y:auto;max-height:56vh;background:var(--bg);position:relative}
-.chat-msgs::before{content:'';position:absolute;inset:0;background:var(--ink);-webkit-mask:var(--vglyph) center/46% no-repeat;mask:var(--vglyph) center/46% no-repeat;opacity:.07;pointer-events:none}
+.chat-msgs::before{content:'';position:sticky;top:0;height:min(56vh,560px);margin-bottom:min(-56vh,-560px);background:var(--ink);-webkit-mask:var(--vglyph) center/46% no-repeat;mask:var(--vglyph) center/46% no-repeat;opacity:.07;pointer-events:none}
 .chat-msgs>*{position:relative}
 .chat-date{justify-self:center;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:700;border-radius:8px;padding:4px 10px;margin-bottom:8px}
 .chat-m{max-width:75%;padding:7px 10px 5px;border-radius:10px;line-height:1.4;font-size:15px;box-shadow:0 1px 1px rgba(0,0,0,.12)}
@@ -1385,13 +1385,13 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
     let cur = bySlug[CHAT_MAIN[0]]; let history = [];
     const add = (text, who) => { const d = document.createElement('div'); d.className = 'chat-m ' + who; d.textContent = text; const tm=document.createElement('span'); tm.className='chat-time'; tm.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (who==='me' ? ' ✓✓' : ''); d.appendChild(tm); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
     let firstPick = true;
-    function pick(slug){ if (!firstPick) document.querySelector('.chat-wrap').classList.add('open'); firstPick = false;
+    function pick(slug){ const userPick = !firstPick; if (userPick) document.querySelector('.chat-wrap').classList.add('open'); firstPick = false;
       cur = bySlug[slug];
       box.style.setProperty('--cc', ART_BG[slug] || cur.color);
       document.getElementById('chatAv').src = cur.avatar;
       document.getElementById('chatName').textContent = cur.name;
       document.getElementById('chatRole').textContent = cur.role;
-      document.querySelectorAll('[data-chat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.chat === slug));
+      document.querySelectorAll('[data-chat]').forEach(b => b.setAttribute('aria-pressed', userPick && b.dataset.chat === slug));
       msgs.innerHTML = '<span class="chat-date">HOJE</span>'; history = [{role:'model', text:CHAT_VOICE[slug].hi}];
       add(CHAT_VOICE[slug].hi, 'them');
     }
