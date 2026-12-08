@@ -729,7 +729,9 @@ a.rel:hover{border-color:var(--ink)}
 .chat-head{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--cc);color:#fff}
 .chat-head img{width:42px;height:42px;border-radius:50%;object-fit:cover}
 .chat-head b{font-size:16px}.chat-head small{display:block;opacity:.88;font-size:12.5px}
-.chat-msgs{padding:16px 14px;display:grid;gap:6px;align-content:start;overflow-y:auto;max-height:56vh;background:var(--bg)}
+.chat-msgs{padding:16px 14px;display:grid;gap:6px;align-content:start;overflow-y:auto;max-height:56vh;background:var(--bg);position:relative}
+.chat-msgs::before{content:'';position:absolute;inset:0;background:var(--ink);-webkit-mask:var(--vglyph) center/46% no-repeat;mask:var(--vglyph) center/46% no-repeat;opacity:.07;pointer-events:none}
+.chat-msgs>*{position:relative}
 .chat-date{justify-self:center;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:700;border-radius:8px;padding:4px 10px;margin-bottom:8px}
 .chat-m{max-width:75%;padding:7px 10px 5px;border-radius:10px;line-height:1.4;font-size:15px;box-shadow:0 1px 1px rgba(0,0,0,.12)}
 .chat-m.them{background:var(--surface);justify-self:start;border-top-left-radius:0}
@@ -1368,7 +1370,7 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
       <p class="eyebrow">${T('Conversa com personagens','Chat with the characters')}</p>
       <h1 style="font-size:clamp(32px,4.4cqi,48px);font-weight:800;letter-spacing:-.02em;margin:8px 0 12px">Chat</h1>
       <p class="lede">${T('Escolha um personagem e converse com ele ou ela.','Pick a character and talk to him or her.')}</p>
-      <div class="chat-wrap"><div class="chat-pick" role="group" aria-label="${T('Escolher o personagem','Choose the character')}">${CHAT_MAIN.map(slug => { const c = bySlug[slug]; return `<button type="button" data-chat="${slug}" style="--cc:${ART_BG[slug] || c.color}" aria-pressed="${slug===CHAT_MAIN[0]}"><img src="${c.avatar}" alt=""><span><b>${esc(c.name)}</b><small>${esc(c.role)}</small></span></button>`; }).join('')}</div>
+      <div class="chat-wrap"><div class="chat-pick" role="group" aria-label="${T('Escolher o personagem','Choose the character')}">${CHAT_MAIN.map(slug => { const c = bySlug[slug]; return `<button type="button" data-chat="${slug}" style="--cc:${ART_BG[slug] || c.color}" aria-pressed="false"><img src="${c.avatar}" alt=""><span><b>${esc(c.name)}</b><small>${esc(c.role)}</small></span></button>`; }).join('')}</div>
       <div class="chat-box" id="chatBox" style="--cc:${ART_BG[first.slug] || first.color}">
         <div class="chat-head"><button type="button" id="chatBack" aria-label="Voltar">←</button><img id="chatAv" src="${first.avatar}" alt=""><span><b id="chatName">${esc(first.name)}</b><small id="chatRole">${esc(first.role)}</small></span></div>
         <div class="chat-msgs" id="chatMsgs"><span class="chat-date">HOJE</span></div>
