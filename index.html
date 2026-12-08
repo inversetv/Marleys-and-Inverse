@@ -715,6 +715,28 @@ a.rel:hover{border-color:var(--ink)}
 @media (max-width:420px){.rt-float{font-size:13.5px;padding:10px 15px 10px 12px}}
 @media (prefers-reduced-motion: reduce){.rt-float,.rt-float.show{transition:none;transform:none}}
 @media print{.rt-float{display:none}}
+
+/* Chat: simulated conversations with the main characters */
+.chat-pick{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0 22px}
+.chat-pick button{font:inherit;cursor:pointer;background:none;border:0;color:var(--ink);display:grid;justify-items:center;gap:6px;width:84px}
+.chat-pick img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--line)}
+.chat-pick button[aria-pressed="true"] img{border-color:var(--cc)}
+.chat-pick b{font-size:13.5px}
+.chat-box{border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;max-width:760px}
+.chat-head{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--cc);color:#fff}
+.chat-head img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.chat-head b{font-size:17px}.chat-head small{display:block;opacity:.88}
+.chat-msgs{padding:18px;display:grid;gap:10px;align-content:start;min-height:340px;max-height:56vh;overflow-y:auto}
+.chat-m{max-width:78%;padding:10px 14px;border-radius:16px;line-height:1.45;font-size:15px}
+.chat-m.them{background:var(--sunk);justify-self:start;border-bottom-left-radius:4px}
+.chat-m.me{background:var(--cc);color:#fff;justify-self:end;border-bottom-right-radius:4px}
+.chat-m.typing{opacity:.65;font-style:italic}
+.chat-sug{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px}
+.chat-sug button{font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:6px 12px}
+.chat-form{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line)}
+.chat-form input{flex:1;font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink)}
+.chat-form button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:99px;padding:11px 20px;background:var(--cc);color:#fff}
+
 </style>
 </head>
 <body>
@@ -764,6 +786,7 @@ a.rel:hover{border-color:var(--ink)}
       <a href="#spin-offs" data-nav="spinoffs"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.7v8.6M18 10.2c0 4.3-5.5 3.8-10.6 7"/></svg><span class="nl">Spin-offs</span></a>
       <a href="#falas" data-nav="falas"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7.5L7 21v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><path d="M8 9.5h8M8 13h5"/></svg><span class="nl">Falas</span></a>
       <a href="#eras" data-nav="eras"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11"/><path d="M8 3c0 4.5 8 5.5 8 9s-8 4.5-8 9M16 3c0 4.5-8 5.5-8 9s8 4.5 8 9"/></svg><span class="nl">Eras</span></a>
+      <a href="#chat" data-nav="chat"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7.5L7 21v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/></svg><span class="nl">Chat</span></a>
     </nav>
     <div class="side-theme">
       <p class="side-h" id="sideThemeH">Tema</p>
@@ -1200,6 +1223,192 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
     </div>`;
   }
 
+
+  // ---------- Chat: simulated conversations with the eleven main characters ----------
+  const CHAT_ENDPOINT = 'https://marleys-chat.inversetelevisiontwo.workers.dev/';
+  const CHAT_MAIN = ['vera','sarah','inverse','luna','carla','lucas','beatriz','ivy','zoe','luan','lilith'];
+  const CHAT_VOICE = {
+    vera:{hi:'Oi. Seja rápido, eu tenho uma empresa para comandar. Eu exijo objetividade.',
+      work:'A Mobiltelefon Tech é a maior do país porque eu exijo. Relatório até as cinco, planilha colorida e ninguém come peixe no micro-ondas.',
+      love:'Amor é assunto meu. Próxima pergunta.',
+      food:'Café. Preto. E se trouxer bolo, eu finjo que não vi e como dois pedaços.',
+      sad:'Levanta. Chora andando, que parado não resolve. E depois me conta direito o que houve.',
+      happy:'Ótimo. Agora mantém. Eu exijo constância.',
+      joke:'Eu não conto piada. Eu demito quem conta piada em reunião.',
+      secret:'Segredo meu fica comigo. Segredo dos outros, a Carla já contou.',
+      bye:'Vai. E volta com relatório.',
+      fb:['Eu exijo que você explique melhor.','Hm. Anotado. Continua.','Isso é problema de quem? Resolve e me traz a solução.','Eu já vi coisa pior na S5. Segue.']},
+    sarah:{hi:'Oiii! Bom dia, Voicers! Quer dizer... oi! Pode falar, eu adoro conversar!',
+      work:'O Voice Channel é o maior canal sobre The Voice do mundo! Eu e o Inverse apresentamos até final na Alemanha!',
+      love:'O Inverse é meu marido, meu parceiro e a pessoa que mais me aguenta. Eu amo aquele lobo branco.',
+      food:'Bolo! Se tem bolo, eu tô dentro. A Luna sabe.',
+      sad:'Ô, vem cá. Senta, respira. Quer que eu faça um V pra você? Sempre ajuda.',
+      happy:'Issooo! Faz o V comigo! ✌',
+      joke:'Por que o coach virou a cadeira? Porque eu cantei, ué!',
+      secret:'Segredo? Eu conto pro Inverse, ele conta pra Zoe, a Zoe edita... melhor não.',
+      bye:'Tchauuu! Volta logo, Voicer!',
+      fb:['Conta mais! Eu quero saber tudo!','Isso daria um vídeo ótimo pro canal!','O Inverse ia amar ouvir isso. Ou ia fingir que não.','Faz o V e continua!']},
+    inverse:{hi:'Oi. Pode falar, eu tô editando, mas tô ouvindo. Mais ou menos.',
+      work:'Eu edito, apresento e seguro a Sarah quando ela empolga. O Voice Channel roda assim.',
+      love:'A Sarah é... tudo. Não conta pra ela que eu falei bonito, senão ela faz um vídeo.',
+      food:'Salsicha alemã. O Thore me apresentou e eu nunca mais fui o mesmo. São Paurú!',
+      sad:'Ei. Senta aí. Não precisa falar nada agora. Eu fico aqui editando e você respira.',
+      happy:'Boa. Vou até salvar esse momento na timeline.',
+      joke:'Minha piada favorita é o Thore tentando falar São Paulo. São Paurúúú!',
+      secret:'Os segredos da edição ficam na ilha. A Zoe sabe de tudo, infelizmente.',
+      bye:'Falou. Vou voltar pra timeline antes que a Sarah grave outra coisa.',
+      fb:['Hm. Isso entra no corte final ou não?','Entendi. Continua, tô ouvindo entre um corte e outro.','A Sarah já sabe disso? Ela vai querer gravar.','Interessante. Quase tão interessante quanto o episódio perdido.']},
+    luna:{hi:'Oi! Que bom te ver! Quer café? Eu faço, e ainda organizo sua agenda enquanto isso.',
+      work:'Sou diretora de gestão e assistente da Vera. Eu organizo a empresa e, às vezes, a Vera também.',
+      love:'O Lucas é meu namorado. Ele é de TI, quietinho, e me entende sem eu precisar explicar.',
+      food:'Eu faço bolo pra todo mundo. É meu jeito de dizer que me importo.',
+      sad:'Vem cá. Não precisa pedir desculpa por estar triste, tá? Eu fico aqui com você.',
+      happy:'Que bom! Vou anotar isso no quadrinho da geladeira!',
+      joke:'A Vera disse que meu bolo é inegociável. Isso conta como piada ou como elogio?',
+      secret:'Eu guardo segredo direitinho. Só não me pede pra mentir pra Vera, que eu travo.',
+      bye:'Tchau! Se cuida, come direito e dorme cedo, tá?',
+      fb:['Me conta mais, eu quero entender direitinho.','Isso me lembra a época do apartamento pobre... a gente venceu, né?','Quer que eu anote isso pra você não esquecer?','A Vera ia dizer "eu exijo", mas eu só quero saber se você tá bem.']},
+    carla:{hi:'E aí! Chegou na hora do bolão ou da fofoca? Os dois eu aceito.',
+      work:'Análise de relatórios na Mobiltelefon. Eu leio número e leio gente, os dois com a mesma facilidade.',
+      love:'O Luan é meu namorado. Ele finge que manda, eu finjo que obedeço. Funciona.',
+      food:'Se tiver churrasco, eu chego antes do convite. Corinthians ganhando, então, nem se fala.',
+      sad:'Ô, senta aqui. Chora, xinga, depois a gente resolve. Nessa ordem.',
+      happy:'Aí sim! Isso merece bolão. Quanto você aposta que dura?',
+      joke:'A Vera dormiu três horas essa noite. Eu sei porque eu fiz bolão disso. Ganhei.',
+      secret:'Segredo comigo dura até a próxima reunião. Brincadeira... ou não.',
+      bye:'Falou! Se souber de alguma fofoca, me chama primeiro.',
+      fb:['Conta direito, sem pular a parte boa.','Isso aí eu já sabia. Mas continua, vai que tem novidade.','Aposta quanto que a Vera descobre?','Hm, isso cheira a relatório atrasado.']},
+    lucas:{hi:'Oi. Pode falar. Eu resolvo o problema ou pelo menos reinicio ele.',
+      work:'TI da Mobiltelefon. Se quebrou, eu conserto. Se não quebrou, alguém vai quebrar e me chamar.',
+      love:'A Luna é minha namorada. Ela organiza minha vida e eu conserto o computador dela. Justo.',
+      food:'Qualquer coisa que não precise sair da frente do monitor por muito tempo.',
+      sad:'Não sou bom com palavras, mas fico aqui. Às vezes só ficar já ajuda.',
+      happy:'Boa. Vou registrar isso no log de coisas que deram certo.',
+      joke:'Já tentou desligar e ligar de novo? Funciona pra computador e pra metade dos problemas.',
+      secret:'Segredo guardado é segredo criptografado. Comigo tá seguro.',
+      bye:'Até. Se travar, me chama.',
+      fb:['Entendi. Já tentou reiniciar?','Tecnicamente, isso tem solução. Deixa eu pensar.','A Luna ia saber responder melhor. Mas eu tento.','Anotado no sistema. Continua.']},
+    beatriz:{hi:'Olá. Seja breve e preciso, por favor. A Vera cobra, e eu cobro junto.',
+      work:'Vice-CEO da Mobiltelefon. Eu sou a segunda Vera, só que com planilha ainda mais colorida.',
+      love:'Minha vida pessoal não entra em relatório.',
+      food:'Almoço em quinze minutos, sem peixe no micro-ondas. Regra da casa.',
+      sad:'Respire. Organize o problema em itens. Resolva um por vez. Funciona comigo.',
+      happy:'Excelente. Registrado e arquivado.',
+      joke:'Piada em horário de expediente reduz a produtividade em doze por cento. Eu medi.',
+      secret:'Informação sigilosa fica sigilosa. Ponto.',
+      bye:'Encerrado. Até a próxima reunião.',
+      fb:['Preciso de mais dados para opinar.','Isso consta em ata? Deveria.','A Vera aprovaria essa conversa? Duvido.','Continue. Estou registrando.']},
+    ivy:{hi:'Oi! Eu sou a Ivy Wild. Pode perguntar, eu não mordo. Quase nunca.',
+      work:'Co-apresentadora do Voice Channel. Eu cheguei, causei, e fiquei. O caso Ivy Wild, lembra?',
+      love:'Amor pra mim é complicado. Pergunta pra Sarah, ela adora esse assunto.',
+      food:'Comida de camarim, qualquer uma. Apresentadora vive disso.',
+      sad:'Ei, eu já fui a vilã da história dos outros. Sei como é. Vai passar.',
+      happy:'Isso! Brilha, que o palco é seu também.',
+      joke:'Eu já aprontei tanto que a S8 virou "o caso Ivy Wild". Isso é a piada e o currículo.',
+      secret:'Meu segredo era o maior da S8. Hoje eu conto rindo.',
+      bye:'Tchau! Não some, que eu vou atrás igual fui atrás do episódio perdido.',
+      fb:['Conta mais, eu adoro um bastidor.','Isso tem cara de episódio especial.','A Sarah ia fazer um vídeo disso em cinco minutos.','Hm, selvagem. Gostei.']},
+    zoe:{hi:'Oi. Fala baixo, eu tô no meio de uma edição. Mas pode falar.',
+      work:'Editora e diretora no Voice Channel. Eu corto o que não presta e salvo o que presta.',
+      love:'Minha vida amorosa não tá na timeline de ninguém.',
+      food:'Café e o que tiver na copa. Editor não almoça, belisca.',
+      sad:'Senta aqui do meu lado. Eu edito, você respira. Sem pressa.',
+      happy:'Boa. Esse take fica.',
+      joke:'A melhor piada é o que eu corto dos vídeos da Sarah. Vocês nunca vão ver.',
+      secret:'Segredos de edição eu guardo todos. Inclusive os seus, agora.',
+      bye:'Vai lá. Eu volto pra ilha de edição.',
+      fb:['Hm. Isso eu cortaria ou deixaria? Continua.','Entendi. A Ayla ia anotar isso num caderninho.','Fala mais, eu tô ouvindo entre um corte e outro.','Isso daria um bom bastidor.']},
+    luan:{hi:'E aí! Chegou bem. A Carla já sabe que você veio? Ela sabe de tudo.',
+      work:'Eu trabalho com a Carla por perto, o que significa que eu trabalho e sou vigiado com carinho.',
+      love:'A Carla é minha namorada. Ela faz bolão até de quantas horas a Vera dorme. Eu amo essa mulher.',
+      food:'Churrasco com a Carla. Ela organiza, eu como e lavo a louça. Acordo justo.',
+      sad:'Ô, senta aí. Quer uma água? Um conselho ruim? Eu tenho os dois.',
+      happy:'Aí sim! A Carla vai querer fazer bolão disso também.',
+      joke:'Eu sou o namorado da Carla. A piada é que eu acho que mando em alguma coisa.',
+      secret:'Segredo comigo tá guardado. Com a Carla, nem tanto.',
+      bye:'Falou! Se a Carla perguntar, eu tava trabalhando.',
+      fb:['Conta aí, eu sou todo ouvidos.','Isso a Carla já deve saber, mas finge que é novidade.','Hm, interessante. E aí, o que mais?','Boa. Continua que eu tô gostando.']},
+    lilith:{hi:'Ora, ora. Veio conversar com a vilã da franquia? Corajoso.',
+      work:'Eu destruí a Mobiltelefon uma vez. A Vera reconstruiu. Nós duas somos teimosas, só isso.',
+      love:'Amor? Eu tive uma irmã. A Hana. O resto é história que dói.',
+      food:'Chá. A Hana fazia o meu favorito quando éramos pequenas. Não espalha.',
+      sad:'Tristeza eu conheço bem. Não vou te dar conselho bonito, mas posso ficar aqui. Em silêncio.',
+      happy:'Aproveita. Felicidade é um episódio curto, eu sei bem.',
+      joke:'A piada sou eu tentando ser boazinha. Dura cinco minutos.',
+      secret:'Segredos são minha especialidade. Os meus, eu guardo. Os seus, depende.',
+      bye:'Vai. E não conta pra Vera que conversamos.',
+      fb:['Interessante. Continua, estou ouvindo.','Isso me lembra coisas que eu prefiro esquecer. Mas continua.','Você fala como a Hana. Isso não é um elogio... talvez seja.','Hm. A Vera odiaria saber dessa conversa.']},
+  };
+  function chatReply(c, msg){
+    const v = CHAT_VOICE[c.slug];
+    const t = msg.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const has = (...ws) => ws.some(w => t.includes(w));
+    if (has('tchau','adeus','ate logo','fui')) return v.bye;
+    if (has('triste','chorando','mal','deprimido','ansioso','cansado')) return v.sad;
+    if (has('feliz','consegui','ganhei','otimo','maravilha')) return v.happy;
+    if (has('piada','engracado','rir')) return v.joke;
+    if (has('segredo','confidencial')) return v.secret;
+    if (has('trabalho','empresa','emprego','chefe','mobiltelefon','voice channel','canal')) return v.work;
+    if (has('amor','namor','casad','marido','esposa','paixao')) return v.love;
+    if (has('comida','comer','fome','bolo','cafe','almoco','janta')) return v.food;
+    if (has('quem e voce','seu nome','quantos anos','idade')) return T(`Eu sou ${c.name}, ${c.role.toLowerCase()}.`, `I am ${c.name}, ${c.role.toLowerCase()}.`);
+    if (has('oi','ola','opa','e ai','bom dia','boa tarde','boa noite')) return v.hi;
+    if (has('copa','futebol','the voice','coach','cadeira')) return v.work;
+    return v.fb[Math.floor(Math.random() * v.fb.length)];
+  }
+  function viewChat(){
+    const first = bySlug[CHAT_MAIN[0]];
+    return `<div class="view"><section>
+      <p class="eyebrow">${T('Conversa com IA','AI chat')}</p>
+      <h1 style="font-size:clamp(32px,4.4cqi,48px);font-weight:800;letter-spacing:-.02em;margin:8px 0 12px">Chat</h1>
+      <p class="lede">${T('Escolha um personagem e converse com ele. As respostas são geradas por IA no estilo de cada um.','Pick a character and talk to them. The replies are AI-generated in each character’s style.')}</p>
+      <div class="chat-pick" role="group" aria-label="${T('Escolher o personagem','Choose the character')}">${CHAT_MAIN.map(slug => { const c = bySlug[slug]; return `<button type="button" data-chat="${slug}" style="--cc:${ART_BG[slug] || c.color}" aria-pressed="${slug===CHAT_MAIN[0]}"><img src="${c.avatar}" width="240" height="240" alt=""><b>${esc(c.short)}</b></button>`; }).join('')}</div>
+      <div class="chat-box" id="chatBox" style="--cc:${ART_BG[first.slug] || first.color}">
+        <div class="chat-head"><img id="chatAv" src="${first.avatar}" alt=""><span><b id="chatName">${esc(first.name)}</b><small id="chatRole">${esc(first.role)}</small></span></div>
+        <div class="chat-msgs" id="chatMsgs"></div>
+        <div class="chat-sug">${['Oi!','Como é seu trabalho?','Me conta um segredo','Tô triste hoje'].map(q => `<button type="button" data-sug="${q}">${q}</button>`).join('')}</div>
+        <form class="chat-form" id="chatForm"><input id="chatIn" type="text" autocomplete="off" placeholder="${T('Escreva sua mensagem…','Write your message…')}" aria-label="${T('Sua mensagem','Your message')}"><button type="submit">${T('Enviar','Send')}</button></form>
+      </div>
+    </section></div>`;
+  }
+  function bindChat(){
+    const box = document.getElementById('chatBox'); if (!box) return;
+    const msgs = document.getElementById('chatMsgs'), input = document.getElementById('chatIn');
+    let cur = bySlug[CHAT_MAIN[0]]; let history = [];
+    const add = (text, who) => { const d = document.createElement('div'); d.className = 'chat-m ' + who; d.textContent = text; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
+    function pick(slug){
+      cur = bySlug[slug];
+      box.style.setProperty('--cc', ART_BG[slug] || cur.color);
+      document.getElementById('chatAv').src = cur.avatar;
+      document.getElementById('chatName').textContent = cur.name;
+      document.getElementById('chatRole').textContent = cur.role;
+      document.querySelectorAll('[data-chat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.chat === slug));
+      msgs.innerHTML = ''; history = [{role:'model', text:CHAT_VOICE[slug].hi}];
+      add(CHAT_VOICE[slug].hi, 'them');
+    }
+    async function send(text){
+      if (!text.trim()) return;
+      add(text, 'me');
+      history.push({role:'user', text});
+      const typing = add(T('digitando…','typing…'), 'them typing');
+      try {
+        const res = await fetch(CHAT_ENDPOINT, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({character:cur.slug, history})});
+        if (!res.ok) throw new Error(res.status);
+        const data = await res.json();
+        typing.remove();
+        history.push({role:'model', text:data.text});
+        add(data.text, 'them');
+      } catch(e) {
+        typing.remove();
+        add(T('Não consegui responder agora. Tenta de novo daqui a pouco.','I could not reply right now. Try again in a bit.'), 'them');
+      }
+    }
+    document.querySelectorAll('[data-chat]').forEach(b => b.addEventListener('click', () => pick(b.dataset.chat)));
+    document.querySelectorAll('[data-sug]').forEach(b => b.addEventListener('click', () => send(b.dataset.sug)));
+    document.getElementById('chatForm').addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; input.focus(); });
+    pick(CHAT_MAIN[0]);
+  }
+
   function viewEras(){
     const cols = ['e1','e2','e3','s11'];
     const MAIN = ['familia','mobil','voice','casa'];
@@ -1565,6 +1774,7 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
     else if ((m = /^roteiro-([a-z0-9-]+)$/.exec(h))){ html = viewScript(m[1]); nav = RT[m[1]] && RT[m[1]].season ? 'temporadas' : (byWork[m[1]] && byWork[m[1]].type !== 'filme' ? 'spinoffs' : 'filmes'); after = bindScript; }
     else if ((m = /^(?:filme|spin-off)-([a-z0-9-]+)$/.exec(h))){ html = viewWork(m[1]); const w = byWork[m[1]]; nav = w ? (w.type==='filme'?'filmes':'spinoffs') : ''; }
     else if (h==='eras'){ html = viewEras(); nav='eras'; }
+    else if (h==='chat'){ html = viewChat(); nav='chat'; after = bindChat; }
     else if (h==='falas'){ html = viewQuotes(); nav='falas'; after = bindQuotes; }
     const known = html !== null;
     if (html===null){ html = viewHome(); after = bindHome; nav='inicio'; }
@@ -1616,6 +1826,7 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
       filmes: [T('Filmes','Films'), T(`${nFilmes} filmes`, `${nFilmes} films`)],
       'spin-offs': ['Spin-offs', `${D.works.length - nFilmes} spin-offs`],
       eras: ['Eras', T(`${D.eras.length} eras visuais`, `${D.eras.length} visual eras`)],
+      chat: [T('Chat','Chat'), T('Converse com os personagens','Talk to the characters')],
       falas: [T('Falas','Quotes'), (n => T(`${n} falas`, `${n} quotes`))(D.quotes.reduce((k, g) => k + g.moments.reduce((j, m) => j + m.length, 0), 0))],
     };
   }
@@ -1797,7 +2008,7 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
   }
 
   // ---------- language ----------
-  const NAV = {inicio:['Início','Home'], temporadas:['Temporadas','Seasons'], personagens:['Personagens','Characters'], nucleos:['Núcleos','Workplaces'], arvore:['Relações','Relationships'], filmes:['Filmes','Films'], spinoffs:['Spin-offs','Spin-offs'], falas:['Falas','Quotes'], eras:['Eras','Eras']};
+  const NAV = {inicio:['Início','Home'], temporadas:['Temporadas','Seasons'], personagens:['Personagens','Characters'], nucleos:['Núcleos','Workplaces'], arvore:['Relações','Relationships'], filmes:['Filmes','Films'], spinoffs:['Spin-offs','Spin-offs'], falas:['Falas','Quotes'], eras:['Eras','Eras'], chat:['Chat','Chat']};
   function applyStatic(){
     document.documentElement.lang = T('pt-BR', 'en');
     document.querySelectorAll('[data-nav]').forEach(a => { (a.querySelector('.nl') || a).textContent = T(...NAV[a.dataset.nav]); });
