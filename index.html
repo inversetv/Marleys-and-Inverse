@@ -1208,7 +1208,7 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
     const i = D.nucleos.indexOf(n), other = D.nucleos[1 - i];
     const tl = rows => `<ol class="timeline">${rows.map(([w,t]) => `<li><div class="when">${whenCell(w)}</div><p>${esc(t)}</p></li>`).join('')}</ol>`;
     const ws = n.works.map(s => byWork[s]).filter(Boolean);
-    const to = {href:`#nucleo-${other.slug}`, title:other.name, img:`<img class="pimg-round" src="${bySlug[other.heads[0]].avatar}" width="240" height="240" alt="">`};
+    const to = {href:`#nucleo-${other.slug}`, title:other.name, img:`<img class="pimg-round" src="${other.slug === 'voice-channel' ? 'img/grupos/voice.jpg' : 'img/grupos/empresa.jpg'}" width="240" height="240" alt="">`};
     return `<div class="view nucleo" style="--c:${n.color}">
       <p class="crumbs"><a href="#nucleos">${T('Núcleos','Workplaces')}</a> / ${esc(n.name)}</p>
       <figure class="nuc-banner"><img src="${n.logo}" width="1200" height="675" alt="${esc(n.logoAlt)}"></figure>
