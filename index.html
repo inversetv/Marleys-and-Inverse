@@ -723,6 +723,8 @@ a.rel:hover{border-color:var(--ink)}
 .chat-pick button:hover{background:var(--sunk)}
 .chat-pick button[aria-pressed="true"]{background:var(--sunk)}
 .chat-pick img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}
+.chat-gav{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px}
+.chat-from{display:block;font-size:12.5px;font-weight:800;margin-bottom:2px}
 .chat-pick b{font-size:15px;display:block}
 .chat-pick small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
 .chat-box{display:grid;grid-template-rows:auto 1fr auto auto;min-height:560px}
@@ -1234,6 +1236,11 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
   // ---------- Chat: simulated conversations with the eleven main characters ----------
   const CHAT_ENDPOINT = 'https://marleys-chat.inversetelevisiontwo.workers.dev/';
   const CHAT_MAIN = ['vera','sarah','inverse','luna','carla','lucas','beatriz','ivy','zoe','luan','lilith'];
+  const CHAT_GROUPS = [
+    {id:'empresa', img:'img/grupos/empresa.jpg', name:'Mobiltelefon Tech', desc:'Vera, Luna, Carla, Lucas e Beatriz', members:['vera','luna','carla','lucas','beatriz'], color:'#1D63D6', hi:'Vera: Bom dia, equipe. Reunião em dez minutos, eu exijo pontualidade.'},
+    {id:'voice', img:'img/grupos/voice.jpg', name:'Voice Channel', desc:'Sarah, Inverse, Ivy e Zoe', members:['sarah','inverse','ivy','zoe'], color:'#C80000', hi:'Sarah: Bom diaaa, equipe! Quem tá pronto pra gravar?'},
+    {id:'familia', img:'img/grupos/familia.jpg', name:'Família Marley', desc:'Vera, Sarah, Luna e Inverse', members:['vera','sarah','luna','inverse'], color:'#FF5987', hi:'Luna: Bom dia, família! Fiz bolo, quem quer?'},
+  ];
   const CHAT_VOICE = {
     vera:{hi:'Oi. Seja rápido, eu tenho uma empresa para comandar. Eu exijo objetividade.',
       work:'A Mobiltelefon Tech é a maior do país porque eu exijo. Relatório até as cinco, planilha colorida e ninguém come peixe no micro-ondas.',
@@ -1369,7 +1376,7 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
       <p class="eyebrow">${T('Conversa com personagens','Chat with the characters')}</p>
       <h1 style="font-size:clamp(32px,4.4cqi,48px);font-weight:800;letter-spacing:-.02em;margin:8px 0 12px">Chat</h1>
       <p class="lede">${T('Escolha um personagem e converse com ele ou ela.','Pick a character and talk to him or her.')}</p>
-      <div class="chat-wrap"><div class="chat-pick" role="group" aria-label="${T('Escolher o personagem','Choose the character')}">${CHAT_MAIN.map(slug => { const c = bySlug[slug]; return `<button type="button" data-chat="${slug}" style="--cc:${ART_BG[slug] || c.color}" aria-pressed="false"><img src="${c.avatar}" alt=""><span><b>${esc(c.name)}</b><small>${esc(c.role)}</small></span></button>`; }).join('')}</div>
+      <div class="chat-wrap"><div class="chat-pick" role="group" aria-label="${T('Escolher o personagem','Choose the character')}">${CHAT_GROUPS.map(g => `<button type="button" data-group="${g.id}" style="--cc:${g.color}" aria-pressed="false"><img src="${g.img}" alt=""><span><b>${g.name}</b><small>${g.desc}</small></span></button>`).join('')}${CHAT_MAIN.map(slug => { const c = bySlug[slug]; return `<button type="button" data-chat="${slug}" style="--cc:${ART_BG[slug] || c.color}" aria-pressed="false"><img src="${c.avatar}" alt=""><span><b>${esc(c.name)}</b><small>${esc(c.role)}</small></span></button>`; }).join('')}</div>
       <div class="chat-box" id="chatBox" style="--cc:${ART_BG[first.slug] || first.color}">
         <div class="chat-head"><button type="button" id="chatBack" aria-label="Voltar">←</button><img id="chatAv" src="${first.avatar}" alt=""><span><b id="chatName">${esc(first.name)}</b><small id="chatRole">${esc(first.role)}</small></span></div>
         <div class="chat-msgs" id="chatMsgs"><span class="chat-date">HOJE</span></div>
@@ -1381,11 +1388,11 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
   function bindChat(){
     const box = document.getElementById('chatBox'); if (!box) return;
     const msgs = document.getElementById('chatMsgs'), input = document.getElementById('chatIn');
-    let cur = bySlug[CHAT_MAIN[0]]; let history = [];
+    let cur = bySlug[CHAT_MAIN[0]]; let curGroup = null; let history = [];
     const add = (text, who) => { const d = document.createElement('div'); d.className = 'chat-m ' + who; d.textContent = text; const tm=document.createElement('span'); tm.className='chat-time'; tm.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (who==='me' ? ' ✓✓' : ''); d.appendChild(tm); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
     let firstPick = true;
     function pick(slug){ const userPick = !firstPick; if (userPick){ const w=document.querySelector('.chat-wrap'); w.classList.add('open'); if (window.innerWidth<=760) w.scrollIntoView({block:'start'}); } firstPick = false;
-      cur = bySlug[slug];
+      cur = bySlug[slug]; curGroup = null;
       box.style.setProperty('--cc', ART_BG[slug] || cur.color);
       document.getElementById('chatAv').src = cur.avatar;
       document.getElementById('chatName').textContent = cur.name;
@@ -1394,24 +1401,45 @@ const ROTEIROS = {"the-film":{"slug":"the-film","title":"Marley’s and Inverse:
       msgs.innerHTML = '<span class="chat-date">HOJE</span>'; history = [{role:'model', text:CHAT_VOICE[slug].hi}];
       add(CHAT_VOICE[slug].hi, 'them');
     }
+    function pickGroup(id){
+      const g = CHAT_GROUPS.find(x => x.id === id); if (!g) return;
+      curGroup = g;
+      const w = document.querySelector('.chat-wrap'); w.classList.add('open');
+      if (window.innerWidth <= 760) w.scrollIntoView({block:'start'});
+      box.style.setProperty('--cc', g.color);
+      document.getElementById('chatAv').src = g.img;
+      document.getElementById('chatName').textContent = g.name;
+      document.getElementById('chatRole').textContent = g.desc;
+      document.querySelectorAll('[data-chat],[data-group]').forEach(b => b.setAttribute('aria-pressed', b.dataset.group === id));
+      msgs.innerHTML = '<span class="chat-date">HOJE</span>'; history = [{role:'model', text:g.hi}];
+      addGroup(g.hi);
+    }
+    function addGroup(text){
+      text.split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
+        const m = /^([^:]{2,30}):\s*(.*)$/.exec(line);
+        const d = add(m ? m[2] : line, 'them');
+        if (m){ const f = document.createElement('span'); f.className = 'chat-from'; f.textContent = m[1]; d.prepend(f); }
+      });
+    }
     async function send(text){
       if (!text.trim()) return;
       add(text, 'me');
       history.push({role:'user', text});
       const typing = add(T('digitando…','typing…'), 'them typing');
       try {
-        const res = await fetch(CHAT_ENDPOINT, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({character:cur.slug, history})});
+        const res = await fetch(CHAT_ENDPOINT, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(curGroup ? {characters:curGroup.members, history} : {character:cur.slug, history})});
         if (!res.ok) throw new Error(res.status);
         const data = await res.json();
         typing.remove();
         history.push({role:'model', text:data.text});
-        add(data.text, 'them');
+        if (curGroup) addGroup(data.text); else add(data.text, 'them');
       } catch(e) {
         typing.remove();
         add(T('Não consegui responder agora. Tenta de novo daqui a pouco.','I could not reply right now. Try again in a bit.'), 'them');
       }
     }
     document.querySelectorAll('[data-chat]').forEach(b => b.addEventListener('click', () => pick(b.dataset.chat)));
+    document.querySelectorAll('[data-group]').forEach(b => b.addEventListener('click', () => pickGroup(b.dataset.group)));
     document.querySelectorAll('[data-sug]').forEach(b => b.addEventListener('click', () => send(b.dataset.sug)));
     document.getElementById('chatForm').addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; input.focus(); });
     pick(CHAT_MAIN[0]);
