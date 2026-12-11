@@ -1407,7 +1407,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     const box = document.getElementById('chatBox'); if (!box) return;
     const msgs = document.getElementById('chatMsgs'), input = document.getElementById('chatIn');
     let cur = bySlug[CHAT_MAIN[0]]; let curGroup = null; let history = [];
-    const add = (text, who) => { const d = document.createElement('div'); d.className = 'chat-m ' + who; d.textContent = text; const tm=document.createElement('span'); tm.className='chat-time'; tm.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (who==='me' ? ' ✓✓' : ''); d.appendChild(tm); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
+    const add = (text, who) => { const d = document.createElement('div'); d.className = 'chat-m ' + who; d.innerHTML = esc(text).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>'); const tm=document.createElement('span'); tm.className='chat-time'; tm.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (who==='me' ? ' ✓✓' : ''); d.appendChild(tm); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
     let firstPick = true;
     function pick(slug){ const userPick = !firstPick; if (userPick){ const w=document.querySelector('.chat-wrap'); w.classList.add('open'); if (window.innerWidth<=760) w.scrollIntoView({block:'start'}); } firstPick = false;
       cur = bySlug[slug]; curGroup = null;
