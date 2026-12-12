@@ -1036,7 +1036,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     const thumb = x => `<img src="${x.cover}" width="640" height="948" alt="">`;
     return `<div class="view" style="${sv(s)}">
       <div style="display:grid;gap:14px">
-        <div style="display:grid;gap:34px;justify-items:start"><a class="back-btn" href="#temporadas">← ${T('Voltar para Temporadas','Back to Seasons')}</a><p class="crumbs"><a href="#temporadas">${T('Temporadas','Seasons')}</a> / Season ${n}</p></div>
+        <div style="display:grid;gap:34px;justify-items:start"><a class="back-btn" href="#temporadas"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg> ${T('Voltar para Temporadas','Back to Seasons')}</a><p class="crumbs"><a href="#temporadas">${T('Temporadas','Seasons')}</a> / Season ${n}</p></div>
         <header class="band">
           <span class="big">Season ${n}</span>
           <h1 tabindex="-1">${esc(s.title)}</h1>
@@ -1101,7 +1101,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     const ws = worksFor(c.slug);
     const av = x => `<img class="pimg-round" src="${x.avatar}" width="240" height="240" alt="">`;
     return `<div class="view">
-      <div style="display:grid;gap:34px;justify-items:start;margin-bottom:-28px"><a class="back-btn" href="#personagens">← ${T('Voltar para Personagens','Back to Characters')}</a><p class="crumbs"><a href="#personagens">${T('Personagens','Characters')}</a> / ${esc(c.name)}</p></div>
+      <div style="display:grid;gap:34px;justify-items:start;margin-bottom:-28px"><a class="back-btn" href="#personagens"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg> ${T('Voltar para Personagens','Back to Characters')}</a><p class="crumbs"><a href="#personagens">${T('Personagens','Characters')}</a> / ${esc(c.name)}</p></div>
       <div class="c-top">
         <figure class="c-figure">
           <div class="main"><img id="cardImg" src="${vs[v0].src}" width="540" height="800" alt="${esc(vs[v0].alt)}"></div>
@@ -1188,7 +1188,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     const thumb = x => x.cover ? `<img src="${x.cover}" width="640" height="948" alt="">` : `<span class="pimg-ph" style="${sv(x)}"></span>`;
     return `<div class="view" style="${sv(w)}">
       <div style="display:grid;gap:14px">
-        <div style="display:grid;gap:34px;justify-items:start">${film?`<a class="back-btn" href="#filmes">← ${T('Voltar para Filmes','Back to Films')}</a>`:`<a class="back-btn" href="#spin-offs">← ${T('Voltar para Spin-offs','Back to Spin-offs')}</a>`}<p class="crumbs">${film?`<a href="#filmes">${T('Filmes','Films')}</a>`:'<a href="#spin-offs">Spin-offs</a>'} / ${esc(w.chip)}</p></div>
+        <div style="display:grid;gap:34px;justify-items:start">${film?`<a class="back-btn" href="#filmes"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg> ${T('Voltar para Filmes','Back to Films')}</a>`:`<a class="back-btn" href="#spin-offs"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg> ${T('Voltar para Spin-offs','Back to Spin-offs')}</a>`}<p class="crumbs">${film?`<a href="#filmes">${T('Filmes','Films')}</a>`:'<a href="#spin-offs">Spin-offs</a>'} / ${esc(w.chip)}</p></div>
         <header class="band">
           <span class="big sm">${esc(w.kind)}</span>
           <h1 tabindex="-1">${esc(w.title)}</h1>
@@ -1773,7 +1773,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
       </section>`).join('');
     return `<div class="view" style="${sv(w)}">
       <div style="display:grid;gap:14px">
-        <a class="back-btn" href="${home}" style="justify-self:start;margin-bottom:20px">← ${T('Voltar para o Enredo','Back to the Story')}</a>
+        <a class="back-btn" href="${home}" style="justify-self:start;margin-bottom:20px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg> ${T('Voltar para o Enredo','Back to the Story')}</a>
         <p class="crumbs">${sn ? `<a href="#temporadas">${T('Temporadas','Seasons')}</a> / <a href="${home}">Season ${sn}</a>` : (w.type === 'filme' ? `<a href="#filmes">${T('Filmes','Films')}</a>` : `<a href="#spin-offs">Spin-offs</a>`) + ` / <a href="${home}">${esc(w.chip)}</a>`} / ${T('Roteiro','Script')}</p>
         <header class="band">
           <span class="big sm">${T('Roteiro','Script')}</span>
