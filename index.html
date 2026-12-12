@@ -146,8 +146,8 @@ main{padding-block:28px 64px;min-height:60vh}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .view{--mark:color-mix(in srgb,var(--s,var(--accent)) 55%,#fff)}}
 :root[data-theme="dark"] .view{--mark:color-mix(in srgb,var(--s,var(--accent)) 55%,#fff)}
 .crumbs{font-size:14px;color:var(--muted)}
-.back-btn{display:inline-flex;justify-self:start;width:fit-content;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--sunk);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}
-.back-btn:hover{background:var(--line)}
+.back-btn{display:inline-flex;justify-self:start;width:fit-content;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--s-bg,var(--s,var(--sunk)));color:var(--s-ink,var(--ink));font-weight:700;font-size:14px;text-decoration:none}
+.back-btn:hover{filter:brightness(1.08)}
 .crumbs a{text-decoration:none;font-weight:600}
 .crumbs a:hover{text-decoration:underline}
 
@@ -691,7 +691,7 @@ a.rel:hover{border-color:var(--ink)}
 .rt-cast a{color:inherit;text-underline-offset:3px}
 .rt-sc{display:grid;gap:12.8px;margin-top:22px;min-width:0}
 .rt-sh{display:flex;align-items:baseline;gap:10px;padding-top:16px;border-top:1px solid var(--line);font-size:14.5px;font-weight:800;letter-spacing:.05em;line-height:1.45;color:var(--ink)}
-.rt-n{flex:none;display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 6px;border-radius:7px;background:var(--s);color:var(--s-ink);font-size:12.5px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.rt-n{flex:none;display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 6px;border-radius:7px;background:var(--s-bg,var(--s));color:var(--s-ink);font-size:12.5px;letter-spacing:0;font-variant-numeric:tabular-nums}
 .rt .rt-a{font-size:16.5px;line-height:1.7}
 .rt-loc,.rt .rt-s{font-weight:800;letter-spacing:.04em}
 .rt-loc{font-size:.88em}
@@ -716,6 +716,8 @@ a.rel:hover{border-color:var(--ink)}
 .rt-endnav{display:flex;flex-wrap:wrap;gap:10px}
 .rt-endnav button.btn{font-family:inherit;background:transparent;color:var(--ink);cursor:pointer}
 .rt-endnav button.btn:hover{background:var(--sunk)}
+.rt-endnav .btn.primary{background:var(--s-bg,var(--s));color:var(--s-ink);border-color:transparent}
+.rt-endnav .btn.primary:hover{background:var(--s-bg,var(--s));color:var(--s-ink);filter:brightness(1.08)}
 /* V129: the floating "Voltar para o topo" on the scripts (outside #app, which is a size container, so position:fixed stays on the screen) */
 .rt-float{position:fixed;z-index:40;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:8px;padding:11px 18px 11px 14px;border:0;border-radius:999px;background:var(--fs,var(--ink));color:var(--fs-ink,var(--bg));font:inherit;font-size:14.5px;font-weight:800;line-height:1;box-shadow:0 6px 22px rgba(20,10,30,.30);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
 .rt-float svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -1985,7 +1987,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     const w = r ? (r.season ? byNum[r.season] : byWork[m[1]]) : null;
     b.hidden = !w;
     if (!w){ b.classList.remove('show'); return; }
-    b.style.setProperty('--fs', w.color); b.style.setProperty('--fs-ink', w.ink);
+    b.style.setProperty('--fs', BAND_BG[w.n || w.slug] || w.color); b.style.setProperty('--fs-ink', BAND_INK[w.slug] || w.ink);
     b.querySelector('span').textContent = T('Voltar para o topo', 'Back to top');
     floatShow();
   }
