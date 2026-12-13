@@ -1404,7 +1404,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     let cur = bySlug[CHAT_MAIN[0]]; let curGroup = null; let history = [];
     const add = (text, who) => { const d = document.createElement('div'); d.className = 'chat-m ' + who; d.innerHTML = esc(text).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>'); const tm=document.createElement('span'); tm.className='chat-time'; tm.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (who==='me' ? ' ✓✓' : ''); d.appendChild(tm); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
     let firstPick = true;
-    function pick(slug){ const userPick = !firstPick; if (userPick){ const w=document.querySelector('.chat-wrap'); w.classList.add('open'); if (window.innerWidth<=760){ const v=document.querySelector('.view'); if (v) window.scrollTo(0, v.getBoundingClientRect().top + window.scrollY - ((document.querySelector('header.top')||{}).offsetHeight||0)); } } firstPick = false;
+    function pick(slug){ const userPick = !firstPick; if (userPick){ const w=document.querySelector('.chat-wrap'); w.classList.add('open'); if (window.innerWidth<=760){ const v=document.querySelector('.view'); if (v) window.scrollTo(0, v.getBoundingClientRect().top + window.scrollY - ((document.querySelector('header.top')||{}).offsetHeight||0) - 28); } } firstPick = false;
       cur = bySlug[slug]; curGroup = null;
       box.style.setProperty('--cc', ART_BG[slug] || cur.color);
       document.getElementById('chatAv').src = cur.avatar;
@@ -1418,7 +1418,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
       const g = CHAT_GROUPS.find(x => x.id === id); if (!g) return;
       curGroup = g;
       const w = document.querySelector('.chat-wrap'); w.classList.add('open');
-      if (window.innerWidth<= 760){ const v=document.querySelector('.view'); if (v) window.scrollTo(0, v.getBoundingClientRect().top + window.scrollY - ((document.querySelector('header.top')||{}).offsetHeight||0)); }
+      if (window.innerWidth<= 760){ const v=document.querySelector('.view'); if (v) window.scrollTo(0, v.getBoundingClientRect().top + window.scrollY - ((document.querySelector('header.top')||{}).offsetHeight||0) - 28); }
       box.style.setProperty('--cc', g.color);
       document.getElementById('chatAv').src = g.img;
       document.getElementById('chatName').textContent = g.name;
