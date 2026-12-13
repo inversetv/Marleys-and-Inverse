@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Marley's and Inverse — A enciclopédia da série</title>
 <meta name="description" content="Enciclopédia de Marley's and Inverse: a história das irmãs Vera e Sarah Marley e do Inverse, com temporadas, personagens, filmes, spin-offs, roteiros e falas.">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -748,7 +748,7 @@ a.rel:hover{border-color:var(--ink)}
 .chat-form input{flex:1;font:inherit;padding:12px 16px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink)}
 .chat-form button{font:inherit;cursor:pointer;border:0;border-radius:50%;width:46px;height:46px;flex:none;background:var(--cc);color:#fff;font-size:17px}
 .chat-head #chatBack{display:none;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;padding:0 2px}
-@media(max-width:760px){.chat-wrap{grid-template-columns:1fr}.chat-pick{border-right:0;max-height:none}.chat-box{display:none;height:78dvh;min-height:0}.chat-msgs{max-height:none}.chat-wrap.open .chat-pick{display:none}.chat-wrap.open .chat-box{display:grid}.chat-head #chatBack{display:block}}
+@media(max-width:760px){.chat-wrap{grid-template-columns:1fr}.chat-pick{border-right:0;max-height:none}.chat-box{display:none;height:78dvh;min-height:0}.chat-msgs{max-height:none}.chat-wrap.open .chat-pick{display:none}.chat-wrap.open .chat-box{display:grid}.chat-head #chatBack{display:block}body.chat-kb{overflow:hidden}body.chat-kb .site-foot{visibility:hidden}body.chat-kb .chat-wrap.open{position:fixed;left:var(--chat-left,12px);width:var(--chat-w,calc(100vw - 24px));top:var(--chat-top,69px);height:calc(var(--chat-vh,100dvh) - var(--chat-top,69px) - 12px);z-index:30;margin:0}body.chat-kb .chat-wrap.open .chat-box{height:100%;min-height:0}}
 </style>
 </head>
 <body>
@@ -1404,7 +1404,14 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     let cur = bySlug[CHAT_MAIN[0]]; let curGroup = null; let history = [];
     const add = (text, who) => { const d = document.createElement('div'); d.className = 'chat-m ' + who; d.innerHTML = esc(text).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>'); const tm=document.createElement('span'); tm.className='chat-time'; tm.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (who==='me' ? ' ✓✓' : ''); d.appendChild(tm); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
     let firstPick = true;
-    function pick(slug){ const userPick = !firstPick; if (userPick){ const w=document.querySelector('.chat-wrap'); w.classList.add('open'); if (window.innerWidth<=760) w.scrollIntoView({block:'start'}); } firstPick = false;
+    function scrollChatTop(){ if (window.innerWidth>760) return; requestAnimationFrame(()=>requestAnimationFrame(()=>{ const sec=document.querySelector('.view section'); const top=document.querySelector('.top'); const y=(sec?sec.getBoundingClientRect().top+window.scrollY:0)-((top?top.offsetHeight:61)+8); window.scrollTo({top:Math.max(0,y),behavior:'auto'}); })); }
+    // teclado mobile: trava o fundo e encaixa a conversa na área visível
+    const vv=window.visualViewport; let kbTimer=null;
+    function fitKb(){ if (!vv) return; document.documentElement.style.setProperty('--chat-vh', vv.height+'px'); msgs.scrollTop=msgs.scrollHeight; }
+    input.addEventListener('focus',()=>{ if (window.innerWidth>760) return; clearTimeout(kbTimer); const w=document.querySelector('.chat-wrap'), r=w.getBoundingClientRect(), top=document.querySelector('.top'); document.documentElement.style.setProperty('--chat-left',r.left+'px'); document.documentElement.style.setProperty('--chat-w',r.width+'px'); document.documentElement.style.setProperty('--chat-top',((top?top.offsetHeight:61)+8)+'px'); document.body.classList.add('chat-kb'); fitKb(); });
+    input.addEventListener('blur',()=>{ kbTimer=setTimeout(()=>document.body.classList.remove('chat-kb'),200); });
+    if (vv) vv.addEventListener('resize',()=>{ if (document.body.classList.contains('chat-kb')) fitKb(); });
+    function pick(slug){ const userPick = !firstPick; if (userPick){ const w=document.querySelector('.chat-wrap'); w.classList.add('open'); scrollChatTop(); } firstPick = false;
       cur = bySlug[slug]; curGroup = null;
       box.style.setProperty('--cc', ART_BG[slug] || cur.color);
       document.getElementById('chatAv').src = cur.avatar;
@@ -1418,7 +1425,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
       const g = CHAT_GROUPS.find(x => x.id === id); if (!g) return;
       curGroup = g;
       const w = document.querySelector('.chat-wrap'); w.classList.add('open');
-      if (window.innerWidth <= 760) w.scrollIntoView({block:'start'});
+      scrollChatTop();
       box.style.setProperty('--cc', g.color);
       document.getElementById('chatAv').src = g.img;
       document.getElementById('chatName').textContent = g.name;
