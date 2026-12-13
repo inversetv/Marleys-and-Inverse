@@ -477,68 +477,58 @@ a.rel:hover{border-color:var(--ink)}
   .nx-tag{display:flex}
   .nx-cell.empty{display:none}
 }
-/* relationship tree: a diagram on wide screens, an indented tree on narrow ones */
-:root{--tl:#8E849C;--love:#D6336C;--rival:#B42318;--galaxy:#6B4FB8}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tl:#8C8399;--love:#F2709B;--rival:#F97066;--galaxy:#A894F0}}
-:root[data-theme="dark"]{--tl:#8C8399;--love:#F2709B;--rival:#F97066;--galaxy:#A894F0}
+/* relationship tree: card diagram with orthogonal connectors, scroll/zoom, list alternative */
+:root{--tl:#8E849C;--love:#D6336C;--rival:#B42318;--galaxy:#6B4FB8;--adopt:#B7791F;--friend:#0E9594}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tl:#8C8399;--love:#F2709B;--rival:#F97066;--galaxy:#A894F0;--adopt:#E3B341;--friend:#2DD4BF}}
+:root[data-theme="dark"]{--tl:#8C8399;--love:#F2709B;--rival:#F97066;--galaxy:#A894F0;--adopt:#E3B341;--friend:#2DD4BF}
 .t-legend{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted);font-weight:600}
 .t-legend li{display:flex;align-items:center;gap:8px}
-.t-l{fill:none;stroke:var(--tl);stroke-width:2.2;stroke-linecap:round}
-.t-l.adopt{stroke-dasharray:7 6;stroke-linecap:butt}
+.t-l{fill:none;stroke:var(--tl);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.t-l.adopt{stroke:var(--adopt);stroke-dasharray:13 6;stroke-linecap:butt;stroke-width:3.2}
 .t-l.married{stroke:var(--love);stroke-width:7}
 .t-l.married-in{stroke:var(--surface);stroke-width:2.4}
-.t-l.partner{stroke:var(--love);stroke-dasharray:8 6;stroke-linecap:butt;stroke-width:2.6}
+.t-l.partner{stroke:var(--love);stroke-dasharray:8 6;stroke-linecap:butt;stroke-width:2.8}
 .t-l.sibling{stroke:var(--tl)}
-.t-l.rival{stroke:var(--rival);stroke-dasharray:3 5;stroke-width:2.6}
-.t-l.enemy{stroke:var(--rival)}
-.t-l.friend{stroke-dasharray:1 6;stroke-width:3}
-.t-l.cluster{stroke-dasharray:4 5;stroke-linecap:butt;stroke-width:1.6}
+.t-l.rival{stroke:var(--rival);stroke-dasharray:3 5;stroke-width:2.8}
+.t-l.enemy{stroke:var(--rival);stroke-width:4}
+.t-l.friend{stroke:var(--friend);stroke-dasharray:.1 7.5;stroke-linecap:round;stroke-width:4.2}
+.t-l.cluster{stroke-dasharray:4 5;stroke-linecap:butt;stroke-width:1.8}
 .t-l.work.voice{stroke:var(--voice)}
 .t-l.work.mobil{stroke:var(--mobil)}
 .t-l.work.galaxy{stroke:var(--galaxy)}
+.t-dot{fill:var(--tl);stroke:var(--surface);stroke-width:1.6}
+.t-dot.voice{fill:var(--voice)}.t-dot.mobil{fill:var(--mobil)}.t-dot.galaxy{fill:var(--galaxy)}
+.t-dot.married,.t-dot.partner{fill:var(--love)}.t-dot.rival,.t-dot.enemy{fill:var(--rival)}.t-dot.adopt{fill:var(--adopt)}.t-dot.friend{fill:var(--friend)}
 .t-sec{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0}
-.t-wrap{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 16px}
-.t-dia{position:relative;overflow:hidden;width:100%}
+.t-wrap{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 14px 16px}
+.t-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.t-tools button{font:inherit;font-size:13.5px;font-weight:800;min-height:34px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.t-tools button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.t-tools .t-sp{flex:1}
+.t-hint{display:none;font-size:13px;font-weight:700;color:var(--muted)}
+.t-wrap.scrollable .t-hint{display:inline}
+.t-dia{position:relative;overflow:auto;width:100%;border-radius:12px;scrollbar-width:thin;cursor:grab;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.t-dia:active{cursor:grabbing}
+.t-stage{position:relative;margin:0 auto}
 .t-canvas{position:absolute;left:0;top:0;transform-origin:0 0}
 .t-svg{position:absolute;inset:0;overflow:visible}
-.t-pill{position:absolute;transform:translate(-50%,-50%);z-index:1;font-size:11px;font-weight:800;letter-spacing:.01em;line-height:1.2;padding:2px 7px;border-radius:999px;background:var(--surface);border:1.5px solid currentColor;white-space:nowrap;color:var(--muted)}
+.t-pill{position:absolute;transform:translate(-50%,-50%);z-index:3;font-size:11.5px;font-weight:800;letter-spacing:.01em;line-height:1.2;padding:3px 8px;border-radius:999px;background:var(--surface);border:1.5px solid currentColor;white-space:nowrap;color:var(--muted);box-shadow:0 0 0 3px var(--surface)}
 .t-pill.sib,.t-pill.sibling{color:var(--ink)}
 .t-pill.married,.t-pill.partner{color:var(--love)}
 .t-pill.rival,.t-pill.enemy{color:var(--rival)}
+.t-pill.adopt{color:var(--adopt)}
+.t-pill.friend{color:var(--friend)}
 .t-pill.voice{color:var(--voice)}
 .t-pill.mobil{color:var(--mobil)}
 .t-pill.galaxy{color:var(--galaxy)}
-.t-node{position:absolute;z-index:2;width:112px;display:grid;justify-items:center;text-align:center;gap:2px;text-decoration:none;color:var(--ink)}
-.t-av{width:64px;height:64px;border-radius:50%;overflow:hidden;border:3px solid var(--c,var(--tl));background:var(--sunk);box-shadow:0 0 0 4px var(--surface);display:grid;place-items:center}
+.t-node{position:absolute;z-index:2;width:124px;min-height:158px;padding:10px 8px 9px;display:grid;justify-items:center;align-content:start;text-align:center;gap:2px;text-decoration:none;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-top:4px solid var(--c,var(--tl));border-radius:16px;box-shadow:0 2px 10px rgb(0 0 0/.06)}
+.t-av{width:56px;height:56px;border-radius:50%;overflow:hidden;border:3px solid var(--c,var(--tl));background:var(--sunk);display:grid;place-items:center}
 .t-av img{width:100%;height:100%;object-fit:cover;display:block}
-.t-av i{font-style:normal;font-weight:800;font-size:18px;color:var(--muted)}
-.t-node b{font-size:14.5px;font-weight:800;line-height:1.25;margin-top:5px}
-.t-node small{font-size:12px;line-height:1.32;color:var(--muted)}
+.t-av i{font-style:normal;font-weight:800;font-size:17px;color:var(--muted)}
+.t-node b{font-size:14.5px;font-weight:800;line-height:1.22;margin-top:4px}
+.t-node small{font-size:11.5px;line-height:1.32;color:var(--muted)}
 .t-node:hover b{text-decoration:underline}
-.t-node:focus-visible,.t-o-row:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:12px}
-.t-out{display:none}
-.t-out ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
-.t-o-row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;text-decoration:none;color:var(--ink)}
-.t-o-row .t-av{width:52px;height:52px;box-shadow:none}
-.t-o-row b{display:block;font-size:15.5px;font-weight:800}
-.t-o-row small{display:block;font-size:13.5px;line-height:1.4;color:var(--muted)}
-.t-o-row .t-pill,.t-o-side>.t-pill,.t-o-kids>.t-pill{position:static;transform:none;display:inline-block}
-.t-x{display:block;margin-top:5px;font-size:13px;font-weight:700;color:var(--muted)}
-.t-o-side{display:grid;gap:8px;margin:10px 0 0 25px;padding:2px 0 2px 18px;border-left:2px solid var(--tl);justify-items:start}
-.t-o-side.married,.t-o-side.partner{border-left-color:var(--love)}
-.t-o-side.rival{border-left-color:var(--rival)}
-.t-o-side .t-o-row{justify-self:stretch}
-.t-o-kids{display:grid;gap:12px;justify-items:start;margin:12px 0 0 25px;padding:2px 0 2px 18px;border-left:2px solid var(--tl)}
-.t-o-kids.t-root{margin:0;padding-left:16px}
-.t-o-kids.t-root+.t-o-kids.t-root,.t-out>ul+.t-o-kids.t-root{margin-top:16px}
-.t-o-kids.cluster{border-left-style:dashed}
-.t-o-kids.voice{border-left-color:var(--voice)}
-.t-o-kids.mobil{border-left-color:var(--mobil)}
-.t-o-kids.galaxy{border-left-color:var(--galaxy)}
-.t-o-kids.enemy{border-left-color:var(--rival)}
-.t-o-kids.friend{border-left-style:dotted;border-left-width:3px}
-.t-o-kids>ul{justify-self:stretch}
-.t-wrap.narrow .t-dia{display:none}.t-wrap.narrow .t-out{display:block}
+.t-node:focus-visible,.t-tools button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .rel-tree{margin:-6px 0 14px;font-size:14.5px;font-weight:700}
 .rel-tree a{color:var(--ink)}
 /* main quotes page: the filters, then each season, film or spin-off with its lines, in story order */
@@ -1536,15 +1526,16 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     </div>`;
   }
 
-  // ---------- relationship tree, drawn like a family tree, starting with Sarah and Vera ----------
-  // Each unit is a person with an optional companion beside them (married, dating, sibling or rival) and the people
-  // who hang from them (work, friendship or conflict). Wide screens get the diagram; narrow ones an indented tree.
-  const TG = {S:112, P:156, gap:14, rootGap:24, tier:220, nodeH:144, av:64, bar:34};
+  // ---------- relationship tree: cards joined by orthogonal connectors, starting with Sarah and Vera ----------
+  // Each unit is a person with companions beside them (married, dating, sibling or rival) and the people
+  // who hang from them (work, friendship or conflict). The diagram keeps a readable scale and scrolls
+  // sideways when needed, with zoom controls.
+  const TG = {S:124, P:168, gap:18, rootGap:28, rowGap:66, nodeH:158, av:56, bar:42, maxRow:4};
   const tPerson = p => p.who ? bySlug[p.who] : null;
   const tInitials = name => name.split(' ').map(w => w[0]).join('').slice(0, 2);
   const tCls = g => g.kind === 'work' ? `work ${g.place}` : g.kind;
+  const tDotCls = cls => cls.startsWith('work ') ? cls.slice(5) : cls;
   function treeLayout(t){
-    // a person can have one companion on each side; a couple's children hang from the middle of the couple
     const sides = u => u.sides || [];
     const partnerOf = u => sides(u).find(sd => sd.kind === 'married' || sd.kind === 'partner');
     const isCouple = u => !!partnerOf(u) && !(u.group && u.group.from === 'main');
@@ -1556,95 +1547,104 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     const measure = u => {
       const g = u._g = geo(u), kids = u.children || [];
       kids.forEach(measure);
-      const cw = kids.reduce((a, k) => a + k._w, 0) + Math.max(0, kids.length - 1) * TG.gap;
+      u._rows = [];
+      for (let i = 0; i < kids.length; i += TG.maxRow){
+        const row = kids.slice(i, i + TG.maxRow);
+        u._rows.push({kids:row,
+          w:row.reduce((a, k) => a + k._w, 0) + (row.length - 1) * TG.gap,
+          h:Math.max(...row.map(k => k._h))});
+      }
+      const cw = u._rows.length ? Math.max(...u._rows.map(r => r.w)) : 0;
       const lo = Math.min(-g.a, -cw / 2), hi = Math.max(g.w - g.a, cw / 2);
-      u._w = hi - lo; u._a = -lo; u._cw = cw;
+      u._w = hi - lo; u._a = -lo;
+      u._h = TG.nodeH + u._rows.reduce((a, r) => a + TG.rowGap + r.h, 0);
     };
-    const top0 = t.bar || (t.clusters || []).length ? TG.bar + 30 : 8;
-    let depth = 0;
-    const place = (u, left, d) => {
-      depth = Math.max(depth, d);
+    const top0 = t.bar || (t.clusters || []).length ? TG.bar + 34 : 10;
+    const place = (u, left, top) => {
       const A = left + u._a, ul = A - u._g.a;
-      u._A = A; u._y = top0 + d * TG.tier; u._mx = ul + u._g.m; u._sides = sides(u).map(sd => ({sd, x:ul + u._g.sx(sd)}));
-      let cl = A - u._cw / 2;
-      (u.children || []).forEach(k => { place(k, cl, d + 1); cl += k._w + TG.gap; });
+      u._A = A; u._y = top; u._mx = ul + u._g.m;
+      u._sides = sides(u).map(sd => ({sd, x:ul + u._g.sx(sd)}));
+      let ry = top + TG.nodeH + TG.rowGap;
+      u._rows.forEach(r => {
+        let cl = A - r.w / 2;
+        r.kids.forEach(k => { place(k, cl, ry); cl += k._w + TG.gap; });
+        ry += r.h + TG.rowGap;
+      });
     };
     t.units.forEach(measure);
     let x = 0;
-    t.units.forEach(u => { place(u, x, 0); x += u._w + TG.rootGap; });
-    const W = Math.ceil(x - TG.rootGap + ((t.clusters || []).some(c => c.units.includes(t.units[t.units.length - 1].who)) ? 4 : 0)), H = Math.ceil(top0 + depth * TG.tier + TG.nodeH + 8);
-    const lines = [], pills = [], nodes = [], pos = {};
+    t.units.forEach(u => { place(u, x, top0); x += u._w + TG.rootGap; });
+    const W = Math.ceil(x - TG.rootGap + 4);
+    const H = Math.ceil(top0 + Math.max(...t.units.map(u => u._h)) + ((t.cross || []).length ? 44 : 10));
+    const lines = [], dots = [], pills = [], nodes = [], pos = {};
     const pill = (px, py, cls, text) => pills.push(`<span class="t-pill ${cls}" style="left:${px}px;top:${py}px">${esc(text)}</span>`);
     const path = (d, cls) => lines.push(cls === 'married' ? `<path class="t-l married" d="${d}"/><path class="t-l married-in" d="${d}"/>` : `<path class="t-l ${cls}" d="${d}"/>`);
+    const dot = (px, py, cls) => dots.push(`<circle class="t-dot ${tDotCls(cls)}" cx="${px}" cy="${py}" r="4.5"/>`);
     const node = (p, nx, ny) => {
       const c = tPerson(p), name = c ? c.short : p.name;
       if (p.who) pos[p.who] = {x:nx, y:ny};
-      const inner = `<span class="t-av">${c ? `<img src="${c.avatar}" width="64" height="64" alt="" loading="lazy">` : `<i>${esc(tInitials(name))}</i>`}</span><b>${esc(name)}</b><small>${esc(p.note)}</small>`;
+      const inner = `<span class="t-av">${c ? `<img src="${c.avatar}" width="56" height="56" alt="" loading="lazy">` : `<i>${esc(tInitials(name))}</i>`}</span><b>${esc(name)}</b><small>${esc(p.note)}</small>`;
       const st = `left:${nx - TG.S / 2}px;top:${ny}px`;
       nodes.push(c ? `<a class="t-node" href="#personagem-${c.slug}" style="${st};--c:${c.color}">${inner}</a>` : `<div class="t-node minor" style="${st}">${inner}</div>`);
     };
     const walk = u => {
       node(u, u._mx, u._y);
-      const cy = u._y + TG.av / 2;
+      const cy = u._y + 38;
       for (const {sd, x} of u._sides){
         node(sd, x, u._y);
-        const l = Math.min(u._mx, x) + TG.av / 2 + 6, r = Math.max(u._mx, x) - TG.av / 2 - 6;
+        const l = Math.min(u._mx, x) + TG.S / 2, r = Math.max(u._mx, x) - TG.S / 2;
         path(`M${l} ${cy}H${r}`, sd.kind);
+        dot(l, cy, sd.kind); dot(r, cy, sd.kind);
         pill((l + r) / 2, cy, sd.kind, sd.label);
       }
-      const kids = u.children || [];
-      if (kids.length){
-        const cls = tCls(u.group), ay = isCouple(u) ? cy : u._y + TG.nodeH, by = u._y + TG.tier - 32, xs = kids.map(k => k._mx);
-        path(`M${u._A} ${ay}V${by}`, cls);
-        path(`M${Math.min(u._A, ...xs)} ${by}H${Math.max(u._A, ...xs)}`, cls);
-        xs.forEach(kx => path(`M${kx} ${by}V${by + 32}`, cls));
-        pill(u._A, (u._y + TG.nodeH + by) / 2, cls, u.group.label);
-        kids.forEach(walk);
+      if (u._rows.length){
+        const cls = tCls(u.group);
+        const buses = u._rows.map(r => r.kids[0]._y - TG.rowGap / 2);
+        const startY = isCouple(u) ? cy : u._y + TG.nodeH;
+        path(`M${u._A} ${startY}V${buses[buses.length - 1]}`, cls);
+        dot(u._A, startY, cls);
+        u._rows.forEach((r, i) => {
+          const by = buses[i], xs = r.kids.map(k => k._mx);
+          path(`M${Math.min(u._A, ...xs)} ${by}H${Math.max(u._A, ...xs)}`, cls);
+          dot(u._A, by, cls);
+          xs.forEach(kx => { path(`M${kx} ${by}V${r.kids[0]._y}`, cls); dot(kx, by, cls); });
+          if (i === 0) pill(u._A, by, cls, u.group.label);
+        });
+        u._rows.forEach(r => r.kids.forEach(walk));
       }
     };
     if (t.bar){
       const by = top0 - TG.bar, xs = t.units.map(u => u._mx);
-      path(`M${xs[0]} ${by}H${xs[xs.length - 1]}`, 'sib');
-      t.units.forEach(u => path(`M${u._mx} ${by}V${u._y}`, u.link === 'adoptive' ? 'adopt' : 'sib'));
+      for (let i = 0; i + 1 < xs.length; i++)
+        path(`M${xs[i]} ${by}H${xs[i + 1]}`, (t.units[i].link === 'adoptive' || t.units[i + 1].link === 'adoptive') ? 'adopt' : 'sib');
+      t.units.forEach(u => { path(`M${u._mx} ${by}V${u._y}`, u.link === 'adoptive' ? 'adopt' : 'sib'); dot(u._mx, by, u.link === 'adoptive' ? 'adopt' : 'sib'); });
       pill(xs.length > 1 ? (xs[0] + xs[1]) / 2 : xs[0], by, 'sib', t.bar);
     }
     (t.clusters || []).forEach(cl => {
-      const xs = t.units.filter(u => cl.units.includes(u.who)).map(u => u._mx), by = top0 - TG.bar, l = Math.min(...xs) - 30, r = Math.max(...xs) + 30;
-      path(`M${l} ${by + 12}V${by}H${r}V${by + 12}`, 'cluster');
+      const xs = t.units.filter(u => cl.units.includes(u.who)).map(u => u._mx), by = top0 - TG.bar, l = Math.min(...xs) - TG.S / 2, r = Math.max(...xs) + TG.S / 2;
+      path(`M${l} ${by + 16}V${by}H${r}V${by + 16}`, 'cluster');
       pill((l + r) / 2, by, 'cluster', cl.label);
     });
     t.units.forEach(walk);
     (t.cross || []).forEach(([a, b, kind, label]) => {
       const p = pos[a], q = pos[b]; if (!p || !q || p.y !== q.y) return;
-      const l = Math.min(p.x, q.x) + TG.av / 2 + 6, r = Math.max(p.x, q.x) - TG.av / 2 - 6, y = p.y + TG.av / 2;
-      path(`M${l} ${y}H${r}`, kind); pill((l + r) / 2, y, kind, label);
+      const y0 = p.y + TG.nodeH, y1 = y0 + 24;
+      path(`M${p.x} ${y0}V${y1}H${q.x}V${y0}`, kind);
+      dot(p.x, y0, kind); dot(q.x, y0, kind);
+      pill((p.x + q.x) / 2, y1, kind, label);
     });
-    return {W, H, html:`<svg class="t-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${lines.join('')}</svg>${pills.join('')}${nodes.join('')}`};
-  }
-  function treeOutline(t){
-    const cross = {};
-    (t.cross || []).forEach(([a, b, kind, label]) => (cross[a] ||= []).push([b, kind, label]));
-    const row = p => {
-      const c = tPerson(p), name = c ? c.short : p.name;
-      const av = `<span class="t-av"${c ? ` style="--c:${c.color}"` : ''}>${c ? `<img src="${c.avatar}" width="52" height="52" alt="" loading="lazy">` : `<i>${esc(tInitials(name))}</i>`}</span>`;
-      const x = (cross[p.who] || []).map(([b, kind, label]) => `<span class="t-x"><span class="t-pill ${kind}">${esc(label)}</span> ${esc(bySlug[b] ? bySlug[b].short : b)}</span>`).join('');
-      const body = `${av}<span><b>${esc(name)}</b><small>${esc(p.note)}</small>${x}</span>`;
-      return c ? `<a class="t-o-row" href="#personagem-${c.slug}">${body}</a>` : `<div class="t-o-row">${body}</div>`;
-    };
-    const unit = u => {
-      const kids = u.children || [];
-      return `<li>${row(u)}${(u.sides || []).map(sd => `<div class="t-o-side ${sd.kind}"><span class="t-pill ${sd.kind}">${esc(sd.label)}</span>${row(sd)}</div>`).join('')}${kids.length ? `<div class="t-o-kids ${tCls(u.group)}"><span class="t-pill ${tCls(u.group)}">${esc(u.group.label)}</span><ul>${kids.map(unit).join('')}</ul></div>` : ''}</li>`;
-    };
-    // roots in a cluster are listed together under its label
-    const runs = [];
-    t.units.forEach(u => { const cl = (t.clusters || []).find(c => c.units.includes(u.who)) || null, last = runs[runs.length - 1];
-      if (last && last.cl === cl) last.units.push(u); else runs.push({cl, units:[u]}); });
-    const body = runs.map(r => r.cl ? `<div class="t-o-kids t-root cluster"><span class="t-pill">${esc(r.cl.label)}</span><ul>${r.units.map(unit).join('')}</ul></div>` : `<ul>${r.units.map(unit).join('')}</ul>`).join('');
-    return `<div class="t-out">${t.bar ? `<div class="t-o-kids sib t-root"><span class="t-pill sib">${esc(t.bar)}</span><ul>${t.units.map(unit).join('')}</ul></div>` : body}</div>`;
+    return {W, H, html:`<svg class="t-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${lines.join('')}${dots.join('')}</svg>${pills.join('')}${nodes.join('')}`};
   }
   function viewTree(){
     const legend = [['sib',T('Irmãos','Siblings')], ['adopt',T('Adoção','Adoption')], ['married',T('Casados','Married')], ['partner',T('Namorados','Dating')],
       ['work voice',T('Trabalho, na cor da empresa','Work, in the company’s colour')], ['friend',T('Amizade','Friendship')], ['rival',T('Rivalidade','Rivalry')], ['enemy',T('Conflito','Conflict')]];
+    const tools = `<div class="t-tools">
+        <span class="t-sp"></span>
+        <span class="t-hint">${T('Arraste para o lado para ver tudo →','Drag sideways to see it all →')}</span>
+        <button type="button" data-tact="out" aria-label="${T('Diminuir zoom','Zoom out')}">−</button>
+        <button type="button" data-tact="fit">${T('Ajustar','Fit')}</button>
+        <button type="button" data-tact="in" aria-label="${T('Aumentar zoom','Zoom in')}">+</button>
+      </div>`;
     return `<div class="view">
       <section>
         <p class="eyebrow">${T('Quem é quem para quem','Who is who to whom')}</p>
@@ -1654,19 +1654,43 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
       </section>
       ${D.tree.map(t => { const L = treeLayout(t); return `<section class="t-sec">
         <div class="group-head"><h2>${esc(t.title)}</h2><p>${esc(t.text)}</p></div>
-        <div class="t-wrap"><div class="t-dia" data-w="${L.W}" data-h="${L.H}" style="height:${L.H}px"><div class="t-canvas" style="width:${L.W}px;height:${L.H}px">${L.html}</div></div>${treeOutline(t)}</div>
+        <div class="t-wrap">${tools}<div class="t-dia" data-w="${L.W}" data-h="${L.H}"><div class="t-stage" style="width:${L.W}px;height:${L.H}px"><div class="t-canvas" style="width:${L.W}px;height:${L.H}px">${L.html}</div></div></div></div>
       </section>`; }).join('')}
     </div>`;
   }
   function fitTrees(){
-    app.querySelectorAll('.t-dia').forEach(el => {
-      const wrap = el.parentElement, cs = getComputedStyle(wrap);
-      const W = +el.dataset.w, H = +el.dataset.h, cw = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (cw <= 0) return;
-      const s = Math.min(1, cw / W), narrow = s < 0.84;
-      wrap.classList.toggle('narrow', narrow);
-      if (narrow) return;
-      el.style.height = Math.ceil(H * s) + 'px';
-      el.firstElementChild.style.transform = `translateX(${Math.max(0, (cw - W * s) / 2)}px) scale(${s})`;
+    app.querySelectorAll('.t-wrap').forEach(wrap => {
+      const dia = wrap.querySelector('.t-dia'); if (!dia) return;
+      const W = +dia.dataset.w, H = +dia.dataset.h;
+      const apply = sc => {
+        dia.dataset.scale = sc;
+        const stage = dia.firstElementChild;
+        stage.style.width = Math.ceil(W * sc) + 'px';
+        stage.style.height = Math.ceil(H * sc) + 'px';
+        stage.firstElementChild.style.transform = `scale(${sc})`;
+        wrap.classList.toggle('scrollable', W * sc > dia.clientWidth + 2);
+      };
+      const fitScale = () => Math.min(1, dia.clientWidth / W);
+      if (!wrap.dataset.bound){
+        wrap.dataset.bound = '1';
+        wrap.querySelectorAll('[data-tact]').forEach(btn => btn.addEventListener('click', () => {
+          const act = btn.dataset.tact, cur = parseFloat(dia.dataset.scale || '1');
+          if (act === 'fit'){ dia.dataset.userZoom = '1'; apply(fitScale()); dia.scrollLeft = 0; }
+          else { dia.dataset.userZoom = '1'; apply(Math.min(1.25, Math.max(0.4, cur + (act === 'in' ? 0.12 : -0.12)))); }
+        }));
+        let pan = null;
+        dia.addEventListener('pointerdown', e => { pan = {x:e.clientX, y:e.clientY, l:dia.scrollLeft, t:dia.scrollTop, moved:false}; });
+        dia.addEventListener('pointermove', e => {
+          if (!pan || e.pointerType === 'touch') return;
+          const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+          if (Math.abs(dx) + Math.abs(dy) > 5) pan.moved = true;
+          if (pan.moved){ dia.scrollLeft = pan.l - dx; dia.scrollTop = pan.t - dy; }
+        });
+        dia.addEventListener('pointerup', () => { if (pan && pan.moved) dia.dataset.suppress = '1'; pan = null; });
+        dia.addEventListener('click', e => { if (dia.dataset.suppress){ delete dia.dataset.suppress; e.preventDefault(); e.stopPropagation(); } }, true);
+      }
+      if (!dia.dataset.userZoom && dia.clientWidth > 0) apply(Math.max(fitScale(), Math.min(1, 0.86)));
+      else if (dia.dataset.scale) apply(parseFloat(dia.dataset.scale));
     });
   }
   window.addEventListener('resize', () => { if (app.dataset.route === 'arvore') fitTrees(); });
