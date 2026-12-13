@@ -501,12 +501,13 @@ a.rel:hover{border-color:var(--ink)}
 .t-dot.married,.t-dot.partner{fill:var(--love)}.t-dot.rival,.t-dot.enemy{fill:var(--rival)}.t-dot.adopt{fill:var(--adopt)}.t-dot.friend{fill:var(--friend)}
 .t-sec{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0}
 .t-wrap{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 14px 16px}
-.t-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
-.t-tools button{font:inherit;font-size:13.5px;font-weight:800;min-height:34px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.t-tools{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin:0 0 10px}
+.t-tools button{font:inherit;font-size:13.5px;font-weight:800;min-height:34px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
 .t-tools button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.t-tools .t-sp{flex:1}
-.t-hint{display:none;font-size:13px;font-weight:700;color:var(--muted)}
-.t-wrap.scrollable .t-hint{display:inline}
+.t-zoom{display:inline-flex;flex:0 0 auto;align-items:center;gap:8px;margin-left:auto}
+.t-hint{display:none;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700;color:var(--muted)}
+.t-wrap.scrollable .t-hint{display:block}
+@media (max-width:640px){.t-tools{gap:8px}.t-hint{font-size:12px}.t-zoom{gap:6px}.t-tools button{min-height:32px;padding:4px 10px;font-size:13px}}
 .t-dia{position:relative;overflow:auto;width:100%;border-radius:12px;scrollbar-width:thin;cursor:grab;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 .t-dia:active{cursor:grabbing}
 .t-stage{position:relative;margin:0 auto}
@@ -1639,11 +1640,8 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     const legend = [['sib',T('Irmãos','Siblings')], ['adopt',T('Adoção','Adoption')], ['married',T('Casados','Married')], ['partner',T('Namorados','Dating')],
       ['work voice',T('Trabalho, na cor da empresa','Work, in the company’s colour')], ['friend',T('Amizade','Friendship')], ['rival',T('Rivalidade','Rivalry')], ['enemy',T('Conflito','Conflict')]];
     const tools = `<div class="t-tools">
-        <span class="t-sp"></span>
-        <span class="t-hint">${T('Arraste para o lado para ver tudo →','Drag sideways to see it all →')}</span>
-        <button type="button" data-tact="out" aria-label="${T('Diminuir zoom','Zoom out')}">−</button>
-        <button type="button" data-tact="fit">${T('Ajustar','Fit')}</button>
-        <button type="button" data-tact="in" aria-label="${T('Aumentar zoom','Zoom in')}">+</button>
+        <span class="t-hint">${T('Arraste para ver tudo →','Drag to see it all →')}</span>
+        <span class="t-zoom"><button type="button" data-tact="out" aria-label="${T('Diminuir zoom','Zoom out')}">−</button><button type="button" data-tact="fit">${T('Ajustar','Fit')}</button><button type="button" data-tact="in" aria-label="${T('Aumentar zoom','Zoom in')}">+</button></span>
       </div>`;
     return `<div class="view">
       <section>
