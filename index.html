@@ -1922,7 +1922,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
       history.push({role:'user', text});
       const typing = add(T('digitando','typing'), 'them typing'); typing.querySelector('.chat-time').insertAdjacentHTML('beforebegin','<span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span>');
       try {
-        const res = await fetch(CHAT_ENDPOINT, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(curGroup ? {characters:curGroup.members, history} : {character:cur.slug, history})});
+        const res = await fetch(CHAT_ENDPOINT, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(curGroup ? {characters:curGroup.members, history, timezone:(Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Manaus')} : {character:cur.slug, history, timezone:(Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Manaus')})});
         if (!res.ok) throw new Error(res.status);
         const data = await res.json();
         typing.remove();
