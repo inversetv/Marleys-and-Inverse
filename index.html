@@ -1673,7 +1673,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
         <aside class="s-side">${covers}<dl class="ficha">${ficha.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></aside>
         <div class="s-main">
           ${notice}
-          ${w.slug==='big-companies-big-problems'&&LANG!=='en'?'<div class="notice-dub"><b>FILME DUBLADO</b><p>Este filme tem dublagem cena por cena, com a voz de cada personagem e narrador lendo as ações. Abra o roteiro e aperte “Ouvir o filme dublado” ou “Ouvir a cena” em qualquer cena.</p></div>':''}
+          ${(w.slug==='big-companies-big-problems'||w.slug==='the-film-2')&&LANG!=='en'?'<div class="notice-dub"><b>FILME DUBLADO</b><p>Este filme tem dublagem cena por cena, com a voz de cada personagem e narrador lendo as ações. Abra o roteiro e aperte “Ouvir o filme dublado” ou “Ouvir a cena” em qualquer cena.</p></div>':''}
           ${w.lead?`<p class="lede">${md(w.lead)}</p>`:''}
           ${rt?`<a class="rt-card" href="#roteiro-${w.slug}"><span class="eyebrow">${T('Roteiro','Script')}</span><b>${T('Ler o roteiro completo','Read the full script')} →</b><small>${rt.kicker ? `<span >${esc(rt.kicker)}</span> · ` : ''}${T(`${epShape(rt.shape[0],w.type==='spinoff')}, em ${rt.nScenes} cenas.`, `${epShape(rt.shape[1],w.type==='spinoff')}, in ${rt.nScenes} scenes.`)}</small></a>`:''}
           ${w.sections.map(sec=>block(sec,w.type==='spinoff')).join('')}
@@ -2270,12 +2270,16 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
         <h2 id="rt-fh${i}">${esc(f.h)}</h2>${f.b.map(frontBlock).join('')}
       </section>`).join('');
     const spin = !sn && w.type==='spinoff';
+    const dubScenes = r.acts.flatMap(a => a.scenes);
+    const dubFile = {}; dubScenes.forEach((sc, i) => dubFile[sc.n] = i + 1);
+    const dubbed = LANG!=='en' && (slug==='big-companies-big-problems' || slug==='the-film-2');
+    const dubBase = slug==='the-film-2' ? 'the-film-2' : 'big-companies';
     const acts = r.acts.map((a, i) => `<section class="block rt-act" id="rt-a${i}" aria-labelledby="rt-ah${i}">
         <h2 id="rt-ah${i}">${esc(epLabel(a.h,spin))}</h2>
         ${a.sum ? `<p class="rt-sum">${rmd(a.sum)}</p>` : ''}
         ${a.scenes.map(s => `<section class="rt-sc" id="rt-c${s.n}" aria-labelledby="rt-ch${s.n}">
           <h3 class="rt-sh" id="rt-ch${s.n}"><span class="rt-n">${esc(s.n)}</span><span>${esc(s.h)}</span></h3>
-          ${slug==='big-companies-big-problems' && LANG!=='en' ? `<div class="rt-dub"><button type="button" class="btn rt-dub-btn" data-dub-scene="${esc(s.n)}" aria-pressed="false">▶ Ouvir a cena ${esc(s.n)}</button><small>Dublagem com a voz de cada personagem e narrador nas ações.</small></div>` : ''}
+          ${dubbed ? `<div class="rt-dub"><button type="button" class="btn rt-dub-btn" data-dub-scene="${esc(s.n)}" data-dub-file="${dubFile[s.n]}" data-dub-total="${dubScenes.length}" data-dub-base="${dubBase}" aria-pressed="false">▶ Ouvir a cena ${esc(s.n)}</button><small>Dublagem com a voz de cada personagem e narrador nas ações.</small></div>` : ''}
           ${s.b.map(scriptLine).join('')}
         </section>`).join('')}
       </section>`).join('');
@@ -2293,7 +2297,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
       <div class="rt">
         
         <div class="rt-head">${r.meta.map(m => `<p class="rt-by"${pt}>${esc(m)}</p>`).join('')}${r.by ? `<p class="rt-by">${T('Por','By')} ${esc(r.by)}${r.date ? ` · ${esc(r.date[en?1:0])}` : ''}</p>` : ''}</div>
-        ${slug==='big-companies-big-problems' && LANG!=='en' ? `<div class="rt-tts"><button type="button" class="btn primary" id="dub-play-all">▶ Ouvir o filme dublado</button><button type="button" class="btn" id="dub-stop" hidden>Parar</button><small><b>Filme dublado:</b> dublagem cena por cena, com a voz de cada personagem e narrador nas ações. Ou aperte “Ouvir a cena” em qualquer cena do roteiro.</small></div>` : ''}
+        ${dubbed ? `<div class="rt-tts"><button type="button" class="btn primary" id="dub-play-all" data-dub-total="${dubScenes.length}" data-dub-base="${dubBase}">▶ Ouvir o filme dublado</button><button type="button" class="btn" id="dub-stop" hidden>Parar</button><small><b>Filme dublado:</b> dublagem cena por cena, com a voz de cada personagem e narrador nas ações. Ou aperte “Ouvir a cena” em qualquer cena do roteiro.</small></div>` : ''}
         <nav class="rt-toc" id="rt-top" aria-label="${T('Índice do roteiro','Script contents')}">
           <p class="eyebrow">${T('Índice','Contents')}</p>
           <ol class="rt-acts">
@@ -2316,8 +2320,8 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     </div>`;
   }
 
-  // DUB_BIG_COMPANIES: dublagem real de Grandes Empresas, áudios no Cloudflare R2
-  const DUB_BASE = 'https://pub-f768580e12ba41b2b5b55cc5ce6364c4.r2.dev/big-companies/cena-';
+  // Dublagem real (Grandes Empresas e The Film 2), áudios no Cloudflare R2
+  const DUB_ROOT = 'https://pub-f768580e12ba41b2b5b55cc5ce6364c4.r2.dev/';
   let dubAudio = null, dubState = null;
   function dubReset(){
     document.querySelectorAll('.rt-dub-btn[aria-pressed="true"]').forEach(b => { b.setAttribute('aria-pressed','false'); b.textContent = '▶ Ouvir a cena ' + b.dataset.dubScene; });
@@ -2330,20 +2334,23 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     if (dubAudio){ dubAudio.pause(); dubAudio.removeAttribute('src'); dubAudio.load(); }
     dubState = null; dubReset();
   }
-  function dubPlay(scene, queue){
+  function dubPlay(scene, queue, file, total, base){
     if (!dubAudio) dubAudio = new Audio();
-    dubState = {scene, queue: queue || null};
+    dubState = {scene, queue: queue || null, file, total, base};
     dubReset();
     const btn = document.querySelector(`.rt-dub-btn[data-dub-scene="${scene}"]`);
     const sec = document.getElementById('rt-c' + scene);
     if (btn){ btn.setAttribute('aria-pressed','true'); btn.textContent = '⏸ Pausar a cena ' + scene; }
     if (sec){ sec.classList.add('dub-on'); if (queue) sec.scrollIntoView({behavior:'smooth', block:'start'}); }
     const all = document.getElementById('dub-play-all'), st = document.getElementById('dub-stop');
-    if (all && queue) all.textContent = '⏸ Pausar (cena ' + scene + ' de 128)';
+    if (all && queue) all.textContent = '⏸ Pausar (cena ' + file + ' de ' + total + ')';
     if (st) st.hidden = false;
-    dubAudio.src = DUB_BASE + String(scene).padStart(3,'0') + '.mp3';
+    dubAudio.src = DUB_ROOT + base + '/cena-' + String(file).padStart(3,'0') + '.mp3';
     dubAudio.onended = () => {
-      if (dubState && dubState.queue && dubState.scene < 128) dubPlay(dubState.scene + 1, true);
+      if (dubState && dubState.queue && dubState.file < dubState.total){
+        const nb = document.querySelector(`.rt-dub-btn[data-dub-file="${dubState.file + 1}"]`);
+        dubPlay(nb ? nb.dataset.dubScene : dubState.file + 1, true, dubState.file + 1, dubState.total, dubState.base);
+      }
       else dubStop();
     };
     dubAudio.onerror = () => { dubStop(); if (btn) btn.textContent = '⚠ Áudio da cena ' + scene + ' não carregou, tente de novo'; };
@@ -2352,24 +2359,25 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
   function bindDub(){
     const btns = app.querySelectorAll('.rt-dub-btn'); if (!btns.length) return;
     btns.forEach(btn => btn.addEventListener('click', () => {
-      const scene = +btn.dataset.dubScene;
+      const scene = btn.dataset.dubScene;
       if (dubState && dubState.scene === scene && dubAudio && !dubAudio.paused){
         dubAudio.pause(); btn.setAttribute('aria-pressed','false'); btn.textContent = '▶ Continuar a cena ' + scene; return;
       }
       if (dubState && dubState.scene === scene && dubAudio && dubAudio.paused && dubAudio.src){
         dubAudio.play(); btn.setAttribute('aria-pressed','true'); btn.textContent = '⏸ Pausar a cena ' + scene; return;
       }
-      dubPlay(scene, false);
+      dubPlay(scene, false, +btn.dataset.dubFile, +btn.dataset.dubTotal, btn.dataset.dubBase);
     }));
     const all = document.getElementById('dub-play-all'), st = document.getElementById('dub-stop');
     if (all) all.addEventListener('click', () => {
       if (dubState && dubState.queue && dubAudio && !dubAudio.paused){
-        dubAudio.pause(); all.textContent = '▶ Continuar (cena ' + dubState.scene + ' de 128)'; return;
+        dubAudio.pause(); all.textContent = '▶ Continuar (cena ' + dubState.file + ' de ' + dubState.total + ')'; return;
       }
       if (dubState && dubState.queue && dubAudio && dubAudio.paused && dubAudio.src){
-        dubAudio.play(); all.textContent = '⏸ Pausar (cena ' + dubState.scene + ' de 128)'; return;
+        dubAudio.play(); all.textContent = '⏸ Pausar (cena ' + dubState.file + ' de ' + dubState.total + ')'; return;
       }
-      dubPlay(1, true);
+      const first = document.querySelector('.rt-dub-btn[data-dub-file="1"]');
+      dubPlay(first ? first.dataset.dubScene : 1, true, 1, +all.dataset.dubTotal, all.dataset.dubBase);
     });
     if (st) st.addEventListener('click', dubStop);
   }
