@@ -1183,6 +1183,10 @@ html.mi-fonts .loader:not(.boot):not(.out) .ld-tip{animation:mi-swap-rise .42s e
 .loader:not(.out) .ld-nuc{animation:mi-swap-pop .45s cubic-bezier(.2,1.4,.4,1) both}
 @media (prefers-reduced-motion:reduce){.loader:not(.out) .ld-nuc{animation:none}}
 </style>
+<style id="mi-aviso-chat-en">
+/* Aviso do chat em ingles alinhado ao fim do chat abaixo (mesma largura maxima). */
+.notice-chat-en{width:100%!important;max-width:980px!important;box-sizing:border-box!important}
+</style>
 </head>
 <body>
 <noscript><style>#loader{display:none!important}</style><div style="max-width:760px;margin:32px auto;padding:0 20px;font:16px/1.6 system-ui,sans-serif"><h1>Marley's and Inverse</h1><p>Enciclopédia de Marley's and Inverse: a história das irmãs Vera e Sarah Marley e do Inverse, com temporadas, personagens, filmes, spin-offs, roteiros e falas.</p><p><a href="?p=temporadas">Temporadas</a> · <a href="?p=personagens">Personagens</a> · <a href="?p=nucleos">Núcleos</a> · <a href="?p=arvore">Relações</a> · <a href="?p=filmes">Filmes</a> · <a href="?p=spin-offs">Spin-offs</a> · <a href="?p=falas">Falas</a> · <a href="?p=eras">Eras</a></p></div></noscript>
@@ -1870,7 +1874,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     return `<div class="view"><section>
       <p class="eyebrow">${T('Conversa com personagens','Chat with the characters')}</p>
       <h1 style="font-size:clamp(32px,4.4cqi,48px);font-weight:800;letter-spacing:-.02em;margin:8px 0 12px">Chat</h1>
-      <p class="lede">${T('Escolha um personagem e converse com ele ou ela. Pergunte sobre a vida, o trabalho, os segredos e as histórias de cada um, ou entre num dos grupos e fale com a turma toda de uma vez.','Pick a character and talk to him or her. Ask about their life, work, secrets and stories, or join one of the groups and talk to the whole gang at once.')}</p>${LANG==='en' ? '<div class="notice" style="margin:18px 0 22px"><b>Portuguese only for now</b><p>The chat is currently only available in Portuguese.</p></div>' : ''}
+      <p class="lede">${T('Escolha um personagem e converse com ele ou ela. Pergunte sobre a vida, o trabalho, os segredos e as histórias de cada um, ou entre num dos grupos e fale com a turma toda de uma vez.','Pick a character and talk to him or her. Ask about their life, work, secrets and stories, or join one of the groups and talk to the whole gang at once.')}</p>${LANG==='en' ? '<div class="notice notice-chat-en" style="margin:18px 0 22px"><b>Portuguese only for now</b><p>The chat is currently only available in Portuguese.</p></div>' : ''}
       <div class="chat-wrap"><div class="chat-pick" role="group" aria-label="${T('Escolher o personagem','Choose the character')}">${CHAT_GROUPS.map(g => `<button type="button" data-group="${g.id}" style="--cc:${g.color}" aria-pressed="false"><img src="${g.img}" alt=""><span><b>${g.name}</b><small>${g.desc}</small></span></button>`).join('')}${CHAT_MAIN.map(slug => { const c = bySlug[slug]; return `<button type="button" data-chat="${slug}" style="--cc:${ART_BG[slug] || c.color}" aria-pressed="false"><img src="${c.avatar}" alt=""><span><b>${esc(c.name)}</b><small>${esc(c.role)}</small></span></button>`; }).join('')}</div>
       <div class="chat-box" id="chatBox" style="--cc:${ART_BG[first.slug] || first.color}">
         <div class="chat-head"><button type="button" id="chatBack" aria-label="Voltar">←</button><img id="chatAv" src="${first.avatar}" alt=""><span><b id="chatName">${esc(first.name)}</b><small id="chatRole">${esc(first.role)}</small></span></div>
