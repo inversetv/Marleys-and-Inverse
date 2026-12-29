@@ -713,7 +713,7 @@ a.rel:hover{border-color:var(--ink)}
 .rt-tts .btn{font-family:inherit;background:transparent;color:var(--ink);cursor:pointer}
 .rt-tts .btn.primary{background:var(--s-bg,var(--s));background-clip:border-box;color:var(--s-ink);border-color:transparent}
 .rt-tts small{color:var(--muted);font-size:13.5px;line-height:1.45;flex:1 1 220px}
-.tts-on{outline:2px solid var(--mark);outline-offset:4px;border-radius:8px}
+
 .rt-dub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .rt-dub-btn{font-family:inherit;cursor:pointer}
 .rt-dub-btn[aria-pressed="true"]{background:var(--s-bg,var(--s));background-clip:border-box;color:var(--s-ink);border-color:transparent}
@@ -2293,7 +2293,7 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
       <div class="rt">
         
         <div class="rt-head">${r.meta.map(m => `<p class="rt-by"${pt}>${esc(m)}</p>`).join('')}${r.by ? `<p class="rt-by">${T('Por','By')} ${esc(r.by)}${r.date ? ` · ${esc(r.date[en?1:0])}` : ''}</p>` : ''}</div>
-        ${slug==='big-companies-big-problems' && LANG!=='en' ? `<div class="rt-tts"><button type="button" class="btn primary" id="dub-play-all">▶ Ouvir o filme dublado</button><button type="button" class="btn" id="dub-stop" hidden>Parar</button><small><b>Filme dublado:</b> dublagem cena por cena, com a voz de cada personagem e narrador nas ações. Ou aperte “Ouvir a cena” em qualquer cena do roteiro.</small></div>` : (w.type==='filme' && LANG!=='en') ? `<div class="rt-tts"><button type="button" class="btn primary" id="tts-play">${T('▶ Ouvir o roteiro','▶ Listen to the script')}</button><button type="button" class="btn" id="tts-stop" hidden>${T('Parar','Stop')}</button><small>${T('Teste: cada personagem com uma voz própria, usando as vozes do seu aparelho.','Test: each character with their own voice, using your device voices.')}</small></div>` : ''}
+        ${slug==='big-companies-big-problems' && LANG!=='en' ? `<div class="rt-tts"><button type="button" class="btn primary" id="dub-play-all">▶ Ouvir o filme dublado</button><button type="button" class="btn" id="dub-stop" hidden>Parar</button><small><b>Filme dublado:</b> dublagem cena por cena, com a voz de cada personagem e narrador nas ações. Ou aperte “Ouvir a cena” em qualquer cena do roteiro.</small></div>` : ''}
         <nav class="rt-toc" id="rt-top" aria-label="${T('Índice do roteiro','Script contents')}">
           <p class="eyebrow">${T('Índice','Contents')}</p>
           <ol class="rt-acts">
@@ -2316,18 +2316,6 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     </div>`;
   }
 
-  // ---------- leitura por voz (teste, só filmes): uma voz por personagem ----------
-  const TTS_PROFILES = {
-    'VERA':[0,.82,1.02],'SARAH':[1,1.25,1.08],'INVERSE':[2,.78,.98],'LUNA':[1,1.12,1.0],
-    'CARLA':[1,1.3,1.18],'LUCAS':[2,.85,.95],'BEATRIZ':[0,1.05,1.05],'IVY':[1,1.18,1.1],
-    'ZOE':[1,1.35,1.12],'LUAN':[2,.95,1.05],'LILITH':[0,.7,.88],'CELESTE':[0,.9,.94],
-    'AUDREY':[0,.98,1.0],'DARA':[1,.88,1.02],'VALTER':[2,.9,1.0],'AYLA':[1,1.22,1.06],
-    'NARA':[1,1.4,1.22],'BRUNO':[2,1.0,1.08],'ALFREDO':[2,.72,.9],'ADAN':[2,.88,1.0],
-    'MARCOS':[2,.95,1.06],'CHARLOTTE':[1,1.08,.92],'EMILLY':[1,1.28,1.15],'OLIVER':[2,1.02,.96],
-    'CAMILLE':[1,1.15,1.04],'HUGO':[2,1.05,1.1],'LAURENT':[2,.68,.88],'MAX PALMER':[2,.8,.95],
-    'VINCENTE':[2,.65,.9],'SILAS':[2,.7,.92],'NELSON':[2,.92,1.0],'MÁRCIA':[0,1.0,1.08]
-  };
-  let ttsState = null;
   // DUB_BIG_COMPANIES: dublagem real de Grandes Empresas, áudios no Cloudflare R2
   const DUB_BASE = 'https://pub-f768580e12ba41b2b5b55cc5ce6364c4.r2.dev/big-companies/cena-';
   let dubAudio = null, dubState = null;
@@ -2385,110 +2373,8 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     });
     if (st) st.addEventListener('click', dubStop);
   }
-  function ttsStop(){
-    dubStop();
-    if (window.speechSynthesis) speechSynthesis.cancel();
-    if (ttsState && ttsState.el) ttsState.el.classList.remove('tts-on');
-    ttsState = null;
-    const p = document.getElementById('tts-play'), st = document.getElementById('tts-stop');
-    if (p) p.textContent = LANG==='en' ? '▶ Listen to the script' : '▶ Ouvir o roteiro';
-    if (st) st.hidden = true;
-  }
-  function bindTTS(){
-    const play = document.getElementById('tts-play'); if (!play) return;
-    const stop = document.getElementById('tts-stop');
-    if (!('speechSynthesis' in window)){ play.disabled = true; play.textContent = LANG==='en' ? 'Voice not supported here' : 'Voz não suportada aqui'; return; }
-    const clean = t => t.replace(/[*_#]/g,'').replace(/\s+/g,' ').trim();
-    const profile = who => {
-      const name = clean(who).replace(/\s*\(.*$/,'').toUpperCase();
-      for (const k in TTS_PROFILES) if (name === k || name.startsWith(k + ' ') || name.includes(k)) return TTS_PROFILES[k];
-      let h = 0; for (const ch of name) h = (h*31 + ch.charCodeAt(0)) % 997;
-      return [h % 3, .75 + (h % 55)/100, .92 + (h % 25)/100];
-    };
-    const buildQueue = () => {
-      const q = [];
-      app.querySelectorAll('.rt .rt-act').forEach(sec => {
-        if (sec.id.startsWith('rt-f')) return;
-        const h2 = sec.querySelector('h2');
-        if (h2) q.push({el:h2, text:clean(h2.textContent), prof:[0,.95,.98]});
-        sec.querySelectorAll('.rt-sc').forEach(sc => {
-          sc.querySelectorAll(':scope > *').forEach(el => {
-            if (el.classList.contains('rt-sh')) q.push({el, text:clean(el.textContent), prof:[0,.95,.98]});
-            else if (el.classList.contains('rt-d')){
-              const who = el.querySelector('.rt-who');
-              const said = [...el.querySelectorAll('.rt-said,.rt-ly')].map(x => clean(x.textContent)).join(' ');
-              if (said){
-                const prof = [...profile(who ? who.textContent : '')];
-                const par = (who ? who.textContent : '').toLowerCase();
-                const adj = (dp, dr) => { prof[1] = Math.min(2, Math.max(.4, prof[1] + dp)); prof[2] = Math.min(1.8, Math.max(.6, prof[2] + dr)); };
-                if (/baixinho|sussurr|whisper|softly|quietly/.test(par)) adj(-.12, -.12);
-                if (/gritand|berrand|shout|yell|scream/.test(par)) adj(.25, .18);
-                if (/chorand|crying|tearful|soluc/.test(par)) adj(-.08, -.22);
-                if (/rind|gargalh|laugh|giggl/.test(par)) adj(.15, .1);
-                if (/bravo|brava|furios|angry|furious|irritad/.test(par)) adj(.1, .14);
-                if (/medo|assustad|scared|afraid|tremend|trembling/.test(par)) adj(.12, .08);
-                if (/cansad|exausta|exausto|tired|exhausted|sono|sleepy/.test(par)) adj(-.1, -.15);
-                if (/animad|empolgad|excited|entusiasm/.test(par)) adj(.18, .15);
-                if (/sarcas|irônic|ironic|deboch|mocking/.test(par)) adj(-.05, -.06);
-                if (/pausa|devagar|slowly/.test(par)) adj(0, -.15);
-                if (/rápido|rapido|fast|correndo/.test(par)) adj(.05, .2);
-                const caps = said.replace(/[^A-Za-zÀ-Ú]/g,'');
-                if (caps.length > 8 && caps === caps.toUpperCase()) adj(.2, .12);
-                q.push({el, text:said, prof});
-              }
-            }
-            else if (el.classList.contains('rt-a') || el.classList.contains('rt-s') || el.classList.contains('rt-t') || el.classList.contains('rt-x')){
-              const t = clean(el.textContent); if (t) q.push({el, text:t, prof:[0,.95,.98]});
-            }
-          });
-        });
-      });
-      return q;
-    };
-    const speakNext = () => {
-      if (!ttsState) return;
-      const item = ttsState.q[ttsState.i];
-      if (!item){ ttsStop(); return; }
-      if (ttsState.el) ttsState.el.classList.remove('tts-on');
-      ttsState.el = item.el; item.el.classList.add('tts-on');
-      item.el.scrollIntoView({behavior:'smooth', block:'center'});
-      const lang = LANG==='en' ? 'en' : 'pt';
-      const voices = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(lang));
-      const chunks = item.text.match(/[^.!?…]+[.!?…]*/g) || [item.text];
-      let ci = 0;
-      const speakChunk = () => {
-        if (!ttsState) return;
-        if (ci >= chunks.length){ ttsState.i++; speakNext(); return; }
-        const u = new SpeechSynthesisUtterance(chunks[ci++].trim());
-        u.lang = LANG==='en' ? 'en-US' : 'pt-BR';
-        if (voices.length) u.voice = voices[item.prof[0] % voices.length];
-        u.pitch = item.prof[1]; u.rate = item.prof[2];
-        u.onend = speakChunk; u.onerror = speakChunk;
-        speechSynthesis.speak(u);
-      };
-      speakChunk();
-    };
-    play.addEventListener('click', () => {
-      if (ttsState && speechSynthesis.speaking && !speechSynthesis.paused){
-        speechSynthesis.pause();
-        play.textContent = LANG==='en' ? '▶ Resume' : '▶ Continuar';
-        return;
-      }
-      if (ttsState && speechSynthesis.paused){
-        speechSynthesis.resume();
-        play.textContent = LANG==='en' ? '⏸ Pause' : '⏸ Pausar';
-        return;
-      }
-      ttsState = {q:buildQueue(), i:0, el:null};
-      stop.hidden = false;
-      play.textContent = LANG==='en' ? '⏸ Pause' : '⏸ Pausar';
-      speakNext();
-    });
-    stop.addEventListener('click', ttsStop);
-    if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = () => {};
-  }
   function bindScript(){
-    bindTTS(); bindDub();
+    bindDub();
     app.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
       const t = document.getElementById(b.dataset.go); if (!t) return;
       const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2515,7 +2401,6 @@ const ROTEIROS_EN ={"the-film":{"slug":"the-film","title":"Marley’s and Invers
     }));
   }
   function render(){
-    if (ttsState) ttsStop();
     const h = hashNow();
     let html = null, nav = '', after = null;
     let m;
